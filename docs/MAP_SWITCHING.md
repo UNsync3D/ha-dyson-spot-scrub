@@ -47,7 +47,7 @@ On 26 November the maintainer reported a tiny floor in the camera image's bottom
 
 The renderer now validates dock points using the existing room locator's geometry and dock reach rule. A remote point outside every room is omitted from both bounds and drawing; a dock at zero, within a room or just outside its wall remains valid. Invalid/nonfinite points are skipped, and an invalid live dock can fall back to a valid static dock on that floor. The check is relative to the floor, so large translated map origins remain supported. In the synthetic reproduction, the corrected image is 450 x 370 pixels at 80 pixels/metre.
 
-The camera correction passed the 440-test suite at implementation, including six dock/bounds regressions. The maintainer subsequently confirmed that the corrected B camera looks good. This establishes live visual acceptance; the original raw dock value remains uncaptured. Navigation and Home commands are unchanged. The latest full suite, including subsequent discovery/readiness work, passes 449 tests.
+The camera correction passed the 440-test suite at implementation, including six dock/bounds regressions. The maintainer subsequently confirmed that the corrected B camera looks good. This establishes live visual acceptance; the original raw dock value remains uncaptured. Navigation and Home commands are unchanged. The suite passed 449 tests after the subsequent discovery/readiness work; the current validation total is recorded below.
 
 ## Fresh room discovery and stationless follow-up (26 November)
 
@@ -91,6 +91,32 @@ unknown/zero ID cannot borrow the cache. Legacy caches without a map ID acquire
 ownership on the next fresh room update; models without map selection retain
 their existing startup fallback.
 
+On 28 November 2026, the maintainer tested an integration reload with the robot's
+Internet access blocked in the router and MyDyson already reporting it offline.
+The debug export records MQTT cloud connection at 22:41:32.734 CET, creation of
+the five cached rooms' select entities at 22:41:32.917 and switches at
+22:41:32.933, with no incoming robot room-preference replies in that interval.
+The maintainer confirmed that settings became unavailable after reload. Dyson's
+explicit `GONE-AWAY` arrived at 22:42:00.698, about 28 seconds after connection.
+This confirms cached entity discovery during an offline reload. After Internet
+access was restored, the router showed the robot online but MyDyson still could
+not connect. Removing the robot from the station and putting it back restored
+connectivity in both the original MyDyson app and the integration. The maintainer
+reported that integration entities became available as soon as the connection
+returned; subsequent settings and cleaning-start checks succeeded. This confirms
+integration recovery after connectivity returns,
+while the robot required physical intervention to recover its cloud connection
+in this run. Cross-map cache isolation remains a separate live check. The R1/R2
+camera fallback is covered by automated offline tests, but no R1/R2 hardware is
+available to the contributor for live testing. Hardware acceptance therefore
+remains open and requires a tester with an affected model.
+
+Before reload, the maintainer also observed available settings reverting to
+their prior values immediately after an attempted change. Room selects display
+robot-confirmed preferences rather than optimistically accepting a local value;
+the export starts after that interaction and does not establish its command
+outcome. This availability observation is separate from the startup cache fix.
+
 Normal switches retain existing room entities and use the existing active-room refresh path. Removed map IDs disappear from the map selector. Removing the old room entities and registry entries of a deleted map is a separate follow-up: existing room entities use names, and shared names/room IDs require verified map ownership before cleanup.
 
 Home is unchanged: `vacuum.return_to_base` sends legacy `ABORT`, with Dyson's cloud adding `service.start_recharge`. Stop is a distinct legacy `STOP`. These captures describe Home; other MyDyson cancellation and normal-completion flows are outside their scope. The known stationless Pause → Home case and confirmed manual recovery are documented above.
@@ -98,3 +124,23 @@ Home is unchanged: `vacuum.return_to_base` sends legacy `ABORT`, with Dyson's cl
 Run `python -X utf8 -m unittest discover -s tests -v` with the CI dependencies installed. The latest full suite passed 464 tests using mocked MQTT/Home Assistant, including ten startup room-cache regressions and five additional camera/API compatibility regressions added after review. Map switching in both directions, schedule lists/availability, camera rendering and the single-map Lovelace button rule have separate maintainer live confirmations.
 
 Remaining live checks include fresh room discovery before a first clean, corrected idle placement-fault retry from HA/card, the header notice, app edits/reconnect, last-map deletion and settings isolation where names/room IDs are reused. Actual scheduled execution remains a separate check. Removal of entities exclusive to deleted maps is still a follow-up. The stationless Pause → Home search is documented above as known Dyson behavior with confirmed pause/manual-docking recovery, not as a navigation fix to implement.
+
+## Review follow-up scope
+
+In the [28 November review of PR #73](https://github.com/UNsync3D/ha-dyson-spot-scrub/pull/73#pullrequestreview-6099741236),
+the maintainer identified the startup room-cache fallback and camera compatibility
+as the two changes required before merge. These are implemented in separate
+commits, with validation recorded above.
+
+The contributor plans to address the explicitly non-blocking suggestions 3-5
+in a follow-up change after this PR merges:
+
+- Increase the periodic map-list recovery poll from 60 seconds to 5-10 minutes,
+  retaining event-driven refreshes.
+- Distinguish a schedule command blocked by the cleaning-start lock from a
+  command that was sent but not confirmed.
+- Introduce an explicit `supports_map_selection()` capability helper instead of
+  gating the map select through `supports_whole_home()`.
+
+These suggestions are not implemented in this PR. The 2509/2510 descriptions
+remain English as accepted in the review.
