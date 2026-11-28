@@ -133,6 +133,7 @@ COUNTRY_PATTERN     = r"[A-Z]{2}"
 # Persisted room names — cached so switch entities survive HA restarts even
 # when MQTT hasn't connected yet (e.g. robot is drying or briefly offline).
 CONF_CACHED_ROOMS   = "cached_rooms"
+CONF_CACHED_ROOMS_MAP_ID = "cached_rooms_map_id"
 
 # Whether the robot has a mop, learnt from its first full CURRENT-STATE and
 # saved so entities are right from start-up (#49). Missing = assume a mop.
@@ -269,6 +270,9 @@ FAULT_CODE_MESSAGES: dict[int, str] = {
     2131: "Battery temperature too low",
     2132: "Battery temperature too high",
     2133: "Battery temperature too low",
+    # Spot+Scrub app messages confirmed by FutuRazor, 26 Nov 2026.
+    2509: "Robot is not level. Place it on a level surface before continuing.",
+    2510: "Robot lifted. Place it on the floor before continuing.",
     # 5005: the R1 Nurovi Dry stopped off the dock after heading back to it,
     # twice in one run (Fonsos's capture on #31, 14 Nov 2026). USER_CONTINUE.
     5005: "Couldn't return to the dock",
