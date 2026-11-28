@@ -81,10 +81,20 @@ The maintainer confirmed that this ends the search and restores normal operation
 
 ## Entity retention and remaining validation
 
+Room discovery retains a map-qualified cache across restarts. Fresh names and
+their map ID are saved together, including when two floors have identical room
+names. While preferences are still pending, a matching reported map can use its
+cached names to create room switches/selects. Before the first map report, the
+qualified cache can also restore discovery for an offline robot; this does not
+restore robot state or cleaning preferences. A different map or an explicit
+unknown/zero ID cannot borrow the cache. Legacy caches without a map ID acquire
+ownership on the next fresh room update; models without map selection retain
+their existing startup fallback.
+
 Normal switches retain existing room entities and use the existing active-room refresh path. Removed map IDs disappear from the map selector. Removing the old room entities and registry entries of a deleted map is a separate follow-up: existing room entities use names, and shared names/room IDs require verified map ownership before cleanup.
 
 Home is unchanged: `vacuum.return_to_base` sends legacy `ABORT`, with Dyson's cloud adding `service.start_recharge`. Stop is a distinct legacy `STOP`. These captures describe Home; other MyDyson cancellation and normal-completion flows are outside their scope. The known stationless Pause → Home case and confirmed manual recovery are documented above.
 
-Run `python -X utf8 -m unittest discover -s tests -v` with the CI dependencies installed. The latest full suite passed 449 tests using mocked MQTT/Home Assistant. Map switching in both directions, schedule lists/availability, camera rendering and the single-map Lovelace button rule have separate maintainer live confirmations.
+Run `python -X utf8 -m unittest discover -s tests -v` with the CI dependencies installed. The latest full suite passed 459 tests using mocked MQTT/Home Assistant, including ten startup room-cache regressions added after review. Map switching in both directions, schedule lists/availability, camera rendering and the single-map Lovelace button rule have separate maintainer live confirmations.
 
 Remaining live checks include fresh room discovery before a first clean, corrected idle placement-fault retry from HA/card, the header notice, app edits/reconnect, last-map deletion and settings isolation where names/room IDs are reused. Actual scheduled execution remains a separate check. Removal of entities exclusive to deleted maps is still a follow-up. The stationless Pause → Home search is documented above as known Dyson behavior with confirmed pause/manual-docking recovery, not as a navigation fix to implement.

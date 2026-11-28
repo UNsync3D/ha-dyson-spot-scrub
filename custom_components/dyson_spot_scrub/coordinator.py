@@ -14,6 +14,7 @@ from .const import (
     CONF_MQTT_PREFIX,
     DEFAULT_MODE,
     CONF_CACHED_ROOMS,
+    CONF_CACHED_ROOMS_MAP_ID,
     CONF_HAS_MOP,
     MODE_TO_INT,
 )
@@ -98,6 +99,9 @@ class DysonCoordinator:
         # created immediately, even before the MQTT connection delivers fresh data.
         self.cached_room_names: list[str] = list(
             config_entry.data.get(CONF_CACHED_ROOMS, [])
+        )
+        self.cached_room_map_id: str | None = saved_map_id(
+            config_entry.data.get(CONF_CACHED_ROOMS_MAP_ID)
         )
 
         # Rooms whose switch entity is toggled ON (for sequential clean)
@@ -638,12 +642,21 @@ class DysonCoordinator:
         self._async_check_mop()
         self._async_update_current_room()
         if self.mqtt:
+            identity = saved_map_id(self.mqtt.state.get("persistentMapId"))
             new_rooms = self.mqtt.room_names
-            if new_rooms and set(new_rooms) != set(self.cached_room_names):
+            # Read the identity on both sides of the room lookup: the MQTT
+            # thread may change floors while this event-loop callback runs.
+            same_map = identity == saved_map_id(self.mqtt.state.get("persistentMapId"))
+            cacheable = identity is not None or not getattr(self.mqtt, "maps_enabled", False)
+            if (new_rooms and same_map and cacheable and (
+                    set(new_rooms) != set(self.cached_room_names)
+                    or identity != self.cached_room_map_id)):
                 self.cached_room_names = list(new_rooms)
+                self.cached_room_map_id = identity
                 self.hass.config_entries.async_update_entry(
                     self._config_entry,
-                    data={**self._config_entry.data, CONF_CACHED_ROOMS: new_rooms},
+                    data={**self._config_entry.data, CONF_CACHED_ROOMS: new_rooms,
+                          CONF_CACHED_ROOMS_MAP_ID: identity},
                 )
                 _LOGGER.debug(
                     "[%s] Room names cached: %s", self.serial, new_rooms
@@ -945,13 +958,20 @@ class DysonCoordinator:
 
         The fallback lets per-room entities be created at startup before MQTT
         connects (e.g. while the robot is drying or briefly offline).
-        With saved-map selection enabled, an empty active map never borrows
-        the global cache of room names from another floor.
+        With saved-map selection enabled, cached names must belong to the
+        reported map. Before the first map report, a map-qualified cache can
+        still create entities; it does not restore MQTT preferences or state.
         """
         if self.mqtt:
             rooms = self.mqtt.room_names
-            if rooms or getattr(self.mqtt, "maps_enabled", False):
+            if rooms:
                 return rooms
+            if getattr(self.mqtt, "maps_enabled", False):
+                identity = self.mqtt.state.get("persistentMapId")
+                if self.cached_room_map_id is None or (
+                        identity not in (None, "")
+                        and saved_map_id(identity) != self.cached_room_map_id):
+                    return []
         return self.cached_room_names
 
     async def async_clean_rooms_sequential(

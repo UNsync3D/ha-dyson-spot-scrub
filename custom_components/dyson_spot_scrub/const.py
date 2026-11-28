@@ -133,6 +133,7 @@ COUNTRY_PATTERN     = r"[A-Z]{2}"
 # Persisted room names — cached so switch entities survive HA restarts even
 # when MQTT hasn't connected yet (e.g. robot is drying or briefly offline).
 CONF_CACHED_ROOMS   = "cached_rooms"
+CONF_CACHED_ROOMS_MAP_ID = "cached_rooms_map_id"
 
 # Whether the robot has a mop, learnt from its first full CURRENT-STATE and
 # saved so entities are right from start-up (#49). Missing = assume a mop.
