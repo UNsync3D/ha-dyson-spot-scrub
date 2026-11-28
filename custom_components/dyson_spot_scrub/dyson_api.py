@@ -668,8 +668,9 @@ async def get_current_map(
 ) -> tuple[str, dict[str, Any]]:
     """Convenience: fetch the active map, returning (map_id, map_data).
 
-    Use an explicitly reported map ID when supplied; otherwise require one
-    isCurrentMap=True entry. Never substitute an unrelated saved floor.
+    An explicitly reported map ID is authoritative, including an unknown/zero
+    ID: never substitute another floor. Callers without map selection retain
+    the legacy first-map fallback when no isCurrentMap flag is present.
     """
     maps = await get_map_metadata(token, serial, session=session)
     if expected_map_id is not None:
@@ -678,7 +679,11 @@ async def get_current_map(
                         and str(m.get("id")) == identity]
     else:
         current_maps = [m for m in maps if isinstance(m, dict) and m.get("isCurrentMap") is True]
-    if len(current_maps) != 1:
+        if not current_maps and maps:
+            # R1/R2 do not enable map selection and may omit current-map flags.
+            current_maps = maps[:1]
+    if (len(current_maps) != 1 or not isinstance(current_maps[0], dict)
+            or current_maps[0].get("id") in (None, "")):
         # While navigating off-map, RB05 can report ID 0 and no selected map.
         # Showing the first saved map then displays an unrelated floor.
         raise DysonApiError("No unambiguous active map found for device")

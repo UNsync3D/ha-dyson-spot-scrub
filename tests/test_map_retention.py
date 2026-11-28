@@ -353,6 +353,17 @@ class RetentionTests(unittest.IsolatedAsyncioTestCase):
             self.assertIsNone(await pending)
         self.assertIsNone(self.camera._map_data)
 
+    async def test_camera_without_map_selection_keeps_legacy_api_call(self):
+        self.coordinator.mqtt.maps_enabled = False
+        self.state('CHARGING', map_id=0)
+        self.camera._map_data = None
+        with patch.object(camera_module, 'get_current_map', AsyncMock(
+                return_value=('A', {'zones': []}))) as fetch, \
+             patch.object(camera_module, 'get_map_metadata', AsyncMock(return_value=[])):
+            await self.camera._async_refresh_static_map()
+        fetch.assert_awaited_once_with('test', 'test', session=self.coordinator.http_session)
+        self.assertEqual(self.camera._map_data, {'zones': []})
+
     async def test_unknown_reported_map_cannot_load_another_saved_floor(self):
         self.coordinator.mqtt.maps_enabled = True
         self.state('ABORTED', map_id=0)
