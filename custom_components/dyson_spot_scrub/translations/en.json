@@ -231,6 +231,16 @@
           "description": "The schedule to delete, from the Schedules sensor's schedules attribute."
         }
       }
+    },
+    "skip_current_room": {
+      "name": "Skip current room",
+      "description": "Experimental. Skip the room the robot is cleaning and go on to the next, as the MyDyson app's \"Skip current room\". Only during a room clean.",
+      "fields": {
+        "entity_id": {
+          "name": "Dyson vacuum",
+          "description": "The vacuum that is cleaning."
+        }
+      }
     }
   },
   "entity": {

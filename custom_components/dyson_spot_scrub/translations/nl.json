@@ -231,6 +231,16 @@
           "description": "Het schema om te verwijderen, uit het attribuut schedules van de sensor Schema's."
         }
       }
+    },
+    "skip_current_room": {
+      "name": "Huidige kamer overslaan",
+      "description": "Experimenteel. Sla de kamer over die de robot nu schoonmaakt en ga verder met de volgende, zoals \"Huidige kamer overslaan\" in de MyDyson-app. Alleen tijdens het schoonmaken van kamers.",
+      "fields": {
+        "entity_id": {
+          "name": "Dyson-stofzuiger",
+          "description": "De stofzuiger die aan het schoonmaken is."
+        }
+      }
     }
   },
   "entity": {

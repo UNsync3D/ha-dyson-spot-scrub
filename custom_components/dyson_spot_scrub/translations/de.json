@@ -231,6 +231,16 @@
           "description": "Der zu löschende Zeitplan, aus dem Attribut schedules des Sensors Zeitpläne."
         }
       }
+    },
+    "skip_current_room": {
+      "name": "Aktuellen Raum überspringen",
+      "description": "Experimentell. Überspringt den Raum, den der Roboter gerade reinigt, und macht mit dem nächsten weiter, wie „Aktuellen Raum überspringen“ in der MyDyson-App. Nur während einer Raumreinigung.",
+      "fields": {
+        "entity_id": {
+          "name": "Dyson-Staubsauger",
+          "description": "Der Staubsauger, der gerade reinigt."
+        }
+      }
     }
   },
   "options": {

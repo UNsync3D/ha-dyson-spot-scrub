@@ -231,6 +231,16 @@
           "description": "La programmation à supprimer, d'après l'attribut schedules du capteur Programmations."
         }
       }
+    },
+    "skip_current_room": {
+      "name": "Passer la pièce actuelle",
+      "description": "Expérimental. Passe la pièce que le robot nettoie et continue avec la suivante, comme « Passer la pièce actuelle » dans l'application MyDyson. Uniquement pendant un nettoyage de pièces.",
+      "fields": {
+        "entity_id": {
+          "name": "Aspirateur Dyson",
+          "description": "L'aspirateur en train de nettoyer."
+        }
+      }
     }
   },
   "entity": {

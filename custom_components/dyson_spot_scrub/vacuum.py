@@ -292,6 +292,20 @@ async def async_setup_entry(
         )
 
 
+    if not hass.services.has_service(DOMAIN, "skip_current_room"):
+
+        async def _handle_skip_current_room(call: ServiceCall) -> None:
+            coordinator = _get_target_coordinator(call)
+            sent = await hass.async_add_executor_job(coordinator.mqtt.skip_current_room)
+            if not sent:
+                raise HomeAssistantError(
+                    "Skip room only works while the robot is cleaning rooms")
+
+        hass.services.async_register(
+            DOMAIN, "skip_current_room", _handle_skip_current_room,
+            schema=vol.Schema({vol.Required(ATTR_ENTITY_ID): _CARD_ENTITY_SCHEMA}),
+        )
+
     # ── Schedules (#67) ───────────────────────────────────────────────────────
     _register_schedule_services(hass, _get_target_coordinator)
 
