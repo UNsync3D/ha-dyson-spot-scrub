@@ -462,7 +462,17 @@ class DysonVacuumEntity(StateVacuumEntity):
             code = active_fault_code(state)
             if code is not None:
                 attrs["fault_code"] = code
-                attrs["fault"] = FAULT_CODE_MESSAGES.get(code, f"Fault {code}")
+                message = getattr(self._coordinator, "fault_message", None)
+                attrs["fault"] = (message(code) if callable(message)
+                                  else FAULT_CODE_MESSAGES.get(code, f"Fault {code}"))
+
+            # The last real fault, kept for ten minutes after the robot stops
+            # reporting it, e.g. 597 replaced by a log-only code (#74).
+            last_fault = getattr(self._coordinator, "last_fault", None)
+            if callable(last_fault):
+                kept = last_fault()
+                if isinstance(kept, dict):
+                    attrs["last_fault"] = kept
 
             # Dock maintenance flag (code 2103 — informational, not ERROR)
             if dock_needs_maintenance(state):

@@ -197,7 +197,7 @@ clean_whole_home:
           domain: vacuum
 skip_current_room:
   name: Skip current room
-  description: Experimental. Skip the room the robot is cleaning and go on to the next, as the MyDyson app's "Skip current room". Only during a room clean.
+  description: Skip the room the robot is cleaning and go on to the next, as the MyDyson app's "Skip current room". Skipping the last room ends the clean. Only during a room clean. Confirmed on the Spot+Scrub AI.
   fields:
     entity_id:
       name: Dyson vacuum
