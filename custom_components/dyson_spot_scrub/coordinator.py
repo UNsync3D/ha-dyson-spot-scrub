@@ -26,7 +26,7 @@ from .dyson_api import (
     get_map_metadata,
 )
 from .dyson_mqtt import DysonMqttClient, is_any_cleaning, start_block_reason
-from .room_locator import dock_room, latest_position, locate, room_outlines
+from .room_locator import dock_room, latest_position, locate, room_areas, room_outlines
 from .room_types import translate_room
 from .maps import map_id as saved_map_id
 from .schedules import (
@@ -140,6 +140,8 @@ class DysonCoordinator:
         # Current room (#53): room outlines of one map, fetched when needed.
         self._room_outlines: list | None = None
         self._room_outlines_map: str | None = None
+        # Room floor areas (m²) per map, from the same persistent map (#62).
+        self._room_areas: dict[str, dict[str, float]] = {}
         self._outline_fetch_at = -_OUTLINE_RETRY_SECONDS
         self._outline_task = None
         self.current_room_id: str | None = None
@@ -596,9 +598,16 @@ class DysonCoordinator:
     def set_room_outlines(self, map_id, map_data) -> None:
         """Room outlines from a persistent map (the camera passes on what it fetches)."""
         outlines = room_outlines(map_data)
+        areas = room_areas(map_data)
+        if map_id is not None and areas:
+            self._room_areas[str(map_id)] = areas
         if map_id is not None and outlines:
             self._room_outlines, self._room_outlines_map = outlines, str(map_id)
             self._dock_room_id = dock_room(map_data, outlines)
+
+    def room_areas_for(self, map_id) -> dict[str, float] | None:
+        """Each room's floor area on a map, keyed by room ID, as the robot reports it (#62)."""
+        return None if map_id is None else self._room_areas.get(str(map_id))
 
     @callback
     def _async_update_current_room(self) -> None:
