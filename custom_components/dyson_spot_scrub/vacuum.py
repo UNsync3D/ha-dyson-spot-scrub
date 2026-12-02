@@ -292,6 +292,20 @@ async def async_setup_entry(
         )
 
 
+    if not hass.services.has_service(DOMAIN, "skip_current_room"):
+
+        async def _handle_skip_current_room(call: ServiceCall) -> None:
+            coordinator = _get_target_coordinator(call)
+            sent = await hass.async_add_executor_job(coordinator.mqtt.skip_current_room)
+            if not sent:
+                raise HomeAssistantError(
+                    "Skip room only works while the robot is cleaning rooms")
+
+        hass.services.async_register(
+            DOMAIN, "skip_current_room", _handle_skip_current_room,
+            schema=vol.Schema({vol.Required(ATTR_ENTITY_ID): _CARD_ENTITY_SCHEMA}),
+        )
+
     # ── Schedules (#67) ───────────────────────────────────────────────────────
     _register_schedule_services(hass, _get_target_coordinator)
 
@@ -448,7 +462,17 @@ class DysonVacuumEntity(StateVacuumEntity):
             code = active_fault_code(state)
             if code is not None:
                 attrs["fault_code"] = code
-                attrs["fault"] = FAULT_CODE_MESSAGES.get(code, f"Fault {code}")
+                message = getattr(self._coordinator, "fault_message", None)
+                attrs["fault"] = (message(code) if callable(message)
+                                  else FAULT_CODE_MESSAGES.get(code, f"Fault {code}"))
+
+            # The last real fault, kept for ten minutes after the robot stops
+            # reporting it, e.g. 597 replaced by a log-only code (#74).
+            last_fault = getattr(self._coordinator, "last_fault", None)
+            if callable(last_fault):
+                kept = last_fault()
+                if isinstance(kept, dict):
+                    attrs["last_fault"] = kept
 
             # Dock maintenance flag (code 2103 — informational, not ERROR)
             if dock_needs_maintenance(state):

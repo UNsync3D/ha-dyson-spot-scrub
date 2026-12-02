@@ -195,6 +195,18 @@ clean_whole_home:
         entity:
           integration: dyson_spot_scrub
           domain: vacuum
+skip_current_room:
+  name: Skip current room
+  description: Skip the room the robot is cleaning and go on to the next, as the MyDyson app's "Skip current room". Skipping the last room ends the clean. Only during a room clean. Confirmed on the Spot+Scrub AI.
+  fields:
+    entity_id:
+      name: Dyson vacuum
+      required: true
+      selector:
+        entity:
+          integration: dyson_spot_scrub
+          domain: vacuum
+
 set_schedule:
   name: Set schedule
   description: Create a cleaning schedule on the robot, or change one. Without a schedule ID it creates one and needs days, a time and rooms; with one, anything left out stays as it is. Each schedule keeps its own room settings. Spot+Scrub AI only for now.

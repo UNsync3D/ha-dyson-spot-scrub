@@ -55,6 +55,10 @@ _OUTLINE_RETRY_SECONDS = 600.0
 _SCHEDULE_POLL_SECONDS = 1800.0
 _SCHEDULE_STORAGE_VERSION = 1
 _MAP_POLL_SECONDS = 60.0
+# A fault stays in the vacuum's last_fault attribute this long after the robot
+# stops reporting it (#74: 597 was replaced by a log-only code after ~5 s,
+# while the robot asked to wait ten minutes).
+LAST_FAULT_SECONDS = 600.0
 
 
 def _docked(state: dict) -> bool:
@@ -143,6 +147,10 @@ class DysonCoordinator:
         self.room_type_names: dict[str, str] = {}
         # Weekday names in the user's language, "mon" -> "Mon" (#67).
         self.weekday_names: dict[str, str] = {}
+        # Fault messages in the user's language, "597" -> text (#74).
+        self.fault_names: dict[str, str] = {}
+        # The last actionable fault: code, when it started, when last seen (#74).
+        self._last_fault: dict | None = None
         # Cleaning schedules on the robot, as far as Home Assistant has seen (#67).
         self.schedules = ScheduleBook()
         self._schedule_store = None
@@ -530,6 +538,7 @@ class DysonCoordinator:
     def _async_apply_state(self, snapshot: dict) -> None:
         """Store the state snapshot then notify listeners (runs on HA event loop)."""
         self._state_snapshot = snapshot
+        self._note_fault(snapshot)
         if self._async_update_schedule_map():
             self._async_schedules_changed()
             self._async_request_schedule_summary()
@@ -675,6 +684,44 @@ class DysonCoordinator:
                 listener.async_write_ha_state()
             except Exception:
                 _LOGGER.exception("[%s] Error notifying listener", self.serial)
+
+    # ── Faults (#74) ──────────────────────────────────────────────────────────
+
+    def fault_message(self, code: int) -> str:
+        """A fault's message in the user's language, English if not translated."""
+        from .const import FAULT_CODE_MESSAGES
+        text = self.fault_names.get(str(code))
+        if text:
+            return text
+        if code in FAULT_CODE_MESSAGES:
+            return FAULT_CODE_MESSAGES[code]
+        return self.fault_names.get("unknown", "Fault {code}").replace("{code}", str(code))
+
+    def _note_fault(self, state: dict, now: float | None = None) -> None:
+        try:
+            from .dyson_mqtt import active_fault_code   # late, for the test stubs
+        except ImportError:
+            return
+        code = active_fault_code(state)
+        if code is None:
+            return
+        now = time.monotonic() if now is None else now
+        last = self._last_fault
+        if last is None or last["code"] != code or now - last["seen"] > LAST_FAULT_SECONDS:
+            from datetime import datetime, timezone
+            started = datetime.now(timezone.utc).isoformat(timespec="seconds")
+            self._last_fault = {"code": code, "time": started, "seen": now}
+        else:
+            last["seen"] = now
+
+    def last_fault(self, now: float | None = None) -> dict | None:
+        """The latest actionable fault, kept LAST_FAULT_SECONDS after it was last reported."""
+        last = self._last_fault
+        now = time.monotonic() if now is None else now
+        if last is None or now - last["seen"] > LAST_FAULT_SECONDS:
+            return None
+        return {"code": last["code"], "message": self.fault_message(last["code"]),
+                "time": last["time"]}
 
     # ── Cleaning schedules (#67) ──────────────────────────────────────────────
 

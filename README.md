@@ -219,6 +219,7 @@ The choice resets to Room settings when Home Assistant restarts. The [Dyson Clea
 | `dyson_spot_scrub.clean_zone` | Cleans one rectangle on the map with its own settings (Spot+Scrub AI) |
 | `dyson_spot_scrub.clean_whole_home` | **Experimental.** Starts the same clean as the button on the robot (Spot+Scrub AI) |
 | `dyson_spot_scrub.cancel_drying` | Stops mop drying |
+| `dyson_spot_scrub.skip_current_room` | Skips the room being cleaned, as the MyDyson app's "Skip current room"; skipping the last room ends the clean (confirmed on the Spot+Scrub AI) |
 | `dyson_spot_scrub.set_schedule` | Creates a cleaning schedule on the robot, or changes one (Spot+Scrub AI) |
 | `dyson_spot_scrub.delete_schedule` | Deletes a cleaning schedule from the robot (Spot+Scrub AI) |
 
@@ -294,7 +295,7 @@ data:
 
 ### For dashboard card developers
 
-The vacuum entity exposes `ready_to_start` (true/false) and `start_block_reason` (a reason code, or `null` when ready), so a card can disable Start and say why; Home Assistant enforces the same rule. While drying, it also exposes `drying_total_seconds`, `drying_remaining_seconds` and `drying_updated_at` (when the last timing report arrived), so a card can show progress as `(total - remaining) / total`. The dock state, not a zero countdown, decides whether drying is active. The Floor Map camera exposes `robot_bumper_color` (for example `"#825fc8"`): the robot's bumper colour on the map, so a card drawing its own robot can match it. More detail: [start readiness](docs/START_READINESS.md) and [consumable sensors](docs/CONSUMABLES.md).
+The vacuum entity's `fault` is in Home Assistant's language, with `fault_code` for automations, and `last_fault` (`code`, `message`, `time`) keeps the latest real fault for ten minutes after the robot stops reporting it, so a brief one, like the dock failing to empty the bin, isn't missed. The vacuum entity exposes `ready_to_start` (true/false) and `start_block_reason` (a reason code, or `null` when ready), so a card can disable Start and say why; Home Assistant enforces the same rule. While drying, it also exposes `drying_total_seconds`, `drying_remaining_seconds` and `drying_updated_at` (when the last timing report arrived), so a card can show progress as `(total - remaining) / total`. The dock state, not a zero countdown, decides whether drying is active. The Floor Map camera exposes `robot_bumper_color` (for example `"#825fc8"`): the robot's bumper colour on the map, so a card drawing its own robot can match it, and `cleaning_path_colors`: the path colour for each cleaning action (`VACUUMING`, `MOPPING`, `VACUUMING_AND_MOPPING`), from the map options, also while idle. More detail: [start readiness](docs/START_READINESS.md) and [consumable sensors](docs/CONSUMABLES.md).
 
 For schedules, the **Schedules** sensor's `schedules` attribute lists each known schedule (see [Schedules](#schedules)), `in_sync` and `unknown` say whether the robot has any Home Assistant hasn't seen, and `can_change` whether this model can save them. `set_schedule` returns the saved schedule, so a card can save the current room selection and settings as a new schedule and learn its `schedule_id`.
 

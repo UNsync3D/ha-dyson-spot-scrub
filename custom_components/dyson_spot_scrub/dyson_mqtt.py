@@ -972,6 +972,28 @@ class DysonMqttClient:
             _LOGGER.info("[%s] → STOP", self.serial)
             self._publish({"msg": "STOP", "mode-reason": "RAPP", "time": _now_iso()})
 
+    def skip_current_room(self) -> bool:
+        """Skip the room being cleaned, as the app's "Skip current room" (#74).
+
+        The app sends legacy SKIP-CURRENT-ZONE, then service.skip_area {}
+        (FutuRazor's Spot+Scrub AI capture, 27 Nov 2026; Fonsos's R1 log, #66,
+        shows the same legacy command). As for Pause and Home, only the legacy
+        command is sent: FutuRazor's test (30 Nov) showed Dyson's cloud adding
+        service.skip_area, as for the app. Skipping the last or only room ends
+        the clean (the app disables Skip there). The first skip of a job can
+        restart the current room; the app does the same. Only during a room
+        clean (zoneConfigured), running or paused. Confirmed on the RB05.
+        """
+        if not self.available:
+            return False
+        if (self.state.get("state") not in RUNNING_STATES
+                or self.state.get("currentCleaningMode") != "zoneConfigured"):
+            _LOGGER.warning("[%s] Skip room: not cleaning rooms", self.serial)
+            return False
+        _LOGGER.info("[%s] → SKIP-CURRENT-ZONE", self.serial)
+        return self._publish({"msg": "SKIP-CURRENT-ZONE", "mode-reason": "RAPP",
+                              "time": _now_iso()})
+
     def return_to_base(self) -> None:
         with self._preference_lock:
             self._cancel_pending_start()

@@ -231,6 +231,16 @@
           "description": "La programmation à supprimer, d'après l'attribut schedules du capteur Programmations."
         }
       }
+    },
+    "skip_current_room": {
+      "name": "Passer la pièce actuelle",
+      "description": "Passe la pièce que le robot nettoie et continue avec la suivante, comme « Passer la pièce actuelle » dans l'application MyDyson. Passer la dernière pièce termine le nettoyage. Uniquement pendant un nettoyage de pièces. Confirmé sur le Spot+Scrub AI.",
+      "fields": {
+        "entity_id": {
+          "name": "Aspirateur Dyson",
+          "description": "L'aspirateur en train de nettoyer."
+        }
+      }
     }
   },
   "entity": {
@@ -563,6 +573,79 @@
         "fri": "ven.",
         "sat": "sam.",
         "sun": "dim."
+      }
+    },
+    "fault": {
+      "options": {
+        "500": "Capteur LiDAR obstrué",
+        "501": "Roues soulevées",
+        "502": "Batterie faible",
+        "503": "Bac du robot non détecté",
+        "504": "Erreur du capteur gyroscopique",
+        "507": "Impossible de déterminer la position",
+        "508": "Impossible de franchir la pente",
+        "509": "Capteur de vide obstrué",
+        "510": "Capteur de collision obstrué",
+        "511": "Impossible de retourner à la base",
+        "513": "Robot coincé",
+        "514": "Robot coincé",
+        "516": "Température de la batterie élevée",
+        "518": "Batterie faible",
+        "521": "Réservoir d'eau propre de la base non détecté",
+        "522": "Rouleau humide non détecté",
+        "560": "Brosse latérale bloquée",
+        "561": "Caméra obstruée",
+        "562": "Capteur de suivi de mur obstrué",
+        "563": "Bac du robot non détecté",
+        "566": "Réservoir d'eau sale du robot non détecté",
+        "567": "Erreur de la brosse",
+        "568": "Roue gauche bloquée",
+        "569": "Roue droite bloquée",
+        "570": "Erreur de la brosse",
+        "572": "Robot coincé",
+        "581": "Réservoir d'eau propre de la base vide",
+        "582": "Réservoir d'eau sale de la base plein",
+        "583": "Réservoir d'eau propre de la base non détecté",
+        "584": "Réservoir d'eau sale de la base non détecté",
+        "586": "Réservoir d'eau sale du robot plein",
+        "587": "Échec de communication",
+        "591": "Sac de la base plein",
+        "592": "Erreur du filtre de la base",
+        "594": "Impossible de vider le bac du robot",
+        "595": "Échec de communication",
+        "596": "Impossible de vider le bac du robot",
+        "597": "Impossible de vider le bac du robot",
+        "611": "Échec de la cartographie",
+        "612": "Échec de la cartographie",
+        "620": "Produit de nettoyage de la base vide",
+        "627": "Un problème est survenu",
+        "629": "Rouleau humide non détecté",
+        "630": "Rouleau humide bloqué",
+        "634": "Impossible de retourner à la base",
+        "636": "Robot coincé",
+        "637": "Réservoir d'eau propre de la base non détecté",
+        "639": "Rouleau humide non détecté",
+        "645": "Rouleau humide non détecté",
+        "646": "Erreur du rouleau humide",
+        "650": "Réservoir d'eau sale du robot non détecté",
+        "2000": "Sac de la base plein",
+        "2003": "Impossible de lancer le nettoyage programmé",
+        "2007": "Échec de la cartographie",
+        "2012": "Impossible d'atteindre la zone",
+        "2103": "Autonettoyage terminé — vérifiez la base",
+        "2119": "Impossible de lancer le nettoyage programmé",
+        "2123": "Erreur de la pompe d'eau propre de la base",
+        "2124": "Erreur de la pompe d'eau sale de la base",
+        "2125": "Le robot ne charge pas",
+        "2126": "Le robot ne charge pas",
+        "2131": "Température de la batterie trop basse",
+        "2132": "Température de la batterie trop élevée",
+        "2133": "Température de la batterie trop basse",
+        "2509": "Le robot n'est pas à plat. Posez-le sur une surface plane avant de continuer.",
+        "2510": "Robot soulevé. Posez-le au sol avant de continuer.",
+        "5005": "Impossible de revenir à la base",
+        "22011": "Réservoir d'eau propre de la base non détecté",
+        "unknown": "Défaut {code}"
       }
     }
   },

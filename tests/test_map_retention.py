@@ -156,6 +156,16 @@ class RetentionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(writes, [vacuum, '#cdcdd4', '#e11d2a'])
         self.assertIn('robot_bumper_color', self.camera._unrecorded_attributes)
 
+    async def test_cleaning_path_colours_attribute(self):
+        """#60 follow-up: the card reads the whole palette, also while idle."""
+        options = self.camera._render_options
+        hexed = lambda key: '#%02x%02x%02x' % tuple(options[key][:3])
+        self.assertEqual(self.camera.extra_state_attributes['cleaning_path_colors'], {
+            'VACUUMING': hexed('map_vacuum_color'),
+            'MOPPING': hexed('map_mop_color'),
+            'VACUUMING_AND_MOPPING': hexed('map_combined_color')})
+        self.assertIn('cleaning_path_colors', self.camera._unrecorded_attributes)
+
     async def test_robot_state_for_the_bumper(self):
         """#60: the action while cleaning, grey when paused or between areas, red on a fault."""
         for status, action, extra, expected in (

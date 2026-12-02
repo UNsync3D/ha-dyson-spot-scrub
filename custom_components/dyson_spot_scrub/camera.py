@@ -31,7 +31,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.storage import Store
 
-from .const import DOMAIN, CONF_SERIAL, CONF_AUTH_TOKEN
+from .const import DOMAIN, CONF_SERIAL, CONF_AUTH_TOKEN, MAP_PATH_ACTIONS
 from .coordinator import DysonCoordinator
 from .dyson_api import get_current_map, get_map_metadata, DysonApiError
 from .dyson_mqtt import RUNNING_STATES, has_fault, is_any_cleaning
@@ -97,7 +97,8 @@ class DysonMapCamera(Camera):
 
     # Calibration changes with each frame; keep it live but out of history.
     # Both change with the robot and are only useful live.
-    _unrecorded_attributes = frozenset({"map_calibration", "robot_bumper_color"})
+    _unrecorded_attributes = frozenset({"map_calibration", "robot_bumper_color",
+                                        "cleaning_path_colors"})
 
     _attr_has_entity_name = True
     _attr_translation_key = "floor_map"
@@ -283,10 +284,20 @@ class DysonMapCamera(Camera):
         if self._coordinator.mqtt is not None:
             # The map's bumper colour, for cards that draw their own robot (#60).
             attrs["robot_bumper_color"] = self._bumper_color()
+        # The path colours the map uses for each cleaning action, from the map
+        # options, so a card can colour rooms and schedules the same way (#60).
+        attrs["cleaning_path_colors"] = self._path_colors()
         current = self._coordinator.mqtt.state.get("persistentMapId") if self._coordinator.mqtt else None
         if current is not None and self._map_calibration.get("map_id") == str(current):
             attrs["map_calibration"] = dict(self._map_calibration)
         return attrs
+
+    def _path_colors(self) -> dict[str, str]:
+        colors = {}
+        for action in MAP_PATH_ACTIONS:
+            r, g, b, *_ = robot_bumper_color(action, self._render_options)
+            colors[action] = f"#{r:02x}{g:02x}{b:02x}"
+        return colors
 
     def _bumper_color(self) -> str:
         """The robot's bumper colour on the map, as "#rrggbb"."""

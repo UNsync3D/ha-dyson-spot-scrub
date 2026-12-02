@@ -121,6 +121,7 @@ async def _async_load_room_types(hass: HomeAssistant, coordinator) -> None:
 
     prefix = f"component.{DOMAIN}.selector.room_type.options."
     days = f"component.{DOMAIN}.selector.weekday.options."
+    faults = f"component.{DOMAIN}.selector.fault.options."
     try:
         translations = await async_get_translations(
             hass, hass.config.language, "selector", {DOMAIN})
@@ -134,6 +135,10 @@ async def _async_load_room_types(hass: HomeAssistant, coordinator) -> None:
     coordinator.weekday_names = {
         key[len(days):]: value for key, value in translations.items()
         if key.startswith(days)}
+    # Fault messages in the user's language (FutuRazor, #74).
+    coordinator.fault_names = {
+        key[len(faults):]: value for key, value in translations.items()
+        if key.startswith(faults)}
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
