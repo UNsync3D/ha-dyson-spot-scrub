@@ -78,6 +78,15 @@ class LocatorTests(unittest.TestCase):
         self.assertIsNone(locator.latest_position({}))
         self.assertIsNone(locator.latest_position({"globalPosition": [{"x": True, "y": 1}]}))
 
+    def test_room_areas(self):
+        """#62: each room's floor area, keyed by room ID, with the robot's precision."""
+        self.assertEqual(locator.room_areas(MAP),
+                         {"10": 6.2550006, "13": 7.0100007, "12": 4.3950005, "11": 2.7000003})
+        zones = [{"id": 1, "area": 0}, {"id": 2, "area": True}, {"id": 3},
+                 {"id": 4, "area": float("nan")}, {"area": 5.0}, {"id": 6, "area": 3}]
+        self.assertEqual(locator.room_areas({"zones": zones}), {"6": 3})
+        self.assertEqual(locator.room_areas(None), {})
+
     def test_bad_map_data(self):
         self.assertEqual(locator.room_outlines(None), [])
         self.assertEqual(locator.room_outlines({"zones": [{"id": 1, "visited": [{"x": 0}]}]}), [])
@@ -122,6 +131,16 @@ class CoordinatorTests(unittest.TestCase):
             self.assertEqual(c.current_room, "Kitchen")
             self.get_map.assert_awaited_once()
             self.assertEqual(self.get_map.await_args.args[2], "1792911875")
+        asyncio.run(run())
+
+    def test_room_areas_per_map(self):
+        async def run():
+            c = self.make(asyncio.get_running_loop())
+            c.set_room_outlines("1792911875", MAP)
+            self.assertEqual(c.room_areas_for("1792911875")["12"], 4.3950005)
+            self.assertEqual(c.room_areas_for(1792911875)["12"], 4.3950005)
+            self.assertIsNone(c.room_areas_for("999"))
+            self.assertIsNone(c.room_areas_for(None))
         asyncio.run(run())
 
     def test_docked(self):

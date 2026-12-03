@@ -166,6 +166,17 @@ class RetentionTests(unittest.IsolatedAsyncioTestCase):
             'VACUUMING_AND_MOPPING': hexed('map_combined_color')})
         self.assertIn('cleaning_path_colors', self.camera._unrecorded_attributes)
 
+    async def test_room_areas_attribute(self):
+        """#62: room areas for the active map only, keyed by room ID."""
+        map_data = {"zones": [{"id": 10, "area": 6.2550006}, {"id": 12, "area": 4.3950005}]}
+        self.coordinator.set_room_outlines("111", map_data)
+        self.coordinator.mqtt.state = {"persistentMapId": "111"}
+        self.assertEqual(self.camera.extra_state_attributes["room_areas"], {
+            "map_id": "111", "unit": "m²", "rooms": {"10": 6.2550006, "12": 4.3950005}})
+        self.coordinator.mqtt.state = {"persistentMapId": "222"}            # another floor
+        self.assertNotIn("room_areas", self.camera.extra_state_attributes)
+        self.assertIn("room_areas", self.camera._unrecorded_attributes)
+
     async def test_robot_state_for_the_bumper(self):
         """#60: the action while cleaning, grey when paused or between areas, red on a fault."""
         for status, action, extra, expected in (

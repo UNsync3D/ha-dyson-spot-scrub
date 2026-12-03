@@ -98,7 +98,7 @@ class DysonMapCamera(Camera):
     # Calibration changes with each frame; keep it live but out of history.
     # Both change with the robot and are only useful live.
     _unrecorded_attributes = frozenset({"map_calibration", "robot_bumper_color",
-                                        "cleaning_path_colors"})
+                                        "cleaning_path_colors", "room_areas"})
 
     _attr_has_entity_name = True
     _attr_translation_key = "floor_map"
@@ -290,6 +290,12 @@ class DysonMapCamera(Camera):
         current = self._coordinator.mqtt.state.get("persistentMapId") if self._coordinator.mqtt else None
         if current is not None and self._map_calibration.get("map_id") == str(current):
             attrs["map_calibration"] = dict(self._map_calibration)
+        # Each room's floor area on the active map, for cleaning-time
+        # estimates in the card (FutuRazor, #62).
+        areas_for = getattr(self._coordinator, "room_areas_for", None)
+        areas = areas_for(current) if callable(areas_for) else None
+        if areas:
+            attrs["room_areas"] = {"map_id": str(current), "unit": "m²", "rooms": dict(areas)}
         return attrs
 
     def _path_colors(self) -> dict[str, str]:

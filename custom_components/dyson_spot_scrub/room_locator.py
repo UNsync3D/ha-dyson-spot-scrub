@@ -34,6 +34,22 @@ def room_outlines(map_data: Any) -> list[tuple[str, list[tuple[float, float]]]]:
     return out
 
 
+def room_areas(map_data: Any) -> dict[str, float]:
+    """Each room's floor area in m² (the map's zone ``area``), keyed by room ID (#62).
+
+    The robot's own precision is kept; rooms without a valid area are left out.
+    """
+    out = {}
+    zones = map_data.get("zones") if isinstance(map_data, dict) else None
+    for zone in zones or []:
+        if not isinstance(zone, dict) or zone.get("id") is None:
+            continue
+        area = zone.get("area")
+        if _number(area) and area > 0 and area == area and area != float("inf"):
+            out[str(zone["id"])] = area
+    return out
+
+
 def latest_position(state: dict) -> tuple[float, float] | None:
     """The newest (x, y) in a state's globalPosition, if any."""
     positions = state.get("globalPosition")
