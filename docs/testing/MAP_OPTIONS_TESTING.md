@@ -126,6 +126,8 @@ the readable labels. The translation strings were present in the package.
 
 The new section layout has form tests for default collapse, correct label
 paths in all languages, existing flat preferences and saving/reopening.
-Its live layout and the explicit return-to-standard/custom-mode round trip
-remain to be confirmed.
+On 8 December 2026 the maintainer confirmed that the separate color section
+looks correct in the live Home Assistant dialog and that its labels are also
+correct. The explicit return-to-standard/custom-mode round trip was not
+separately reported.
 
