@@ -200,6 +200,10 @@ saved keep-out visibility is preserved. Hidden rules still contribute to the
 map extent, so switching their visibility does not move the image or change
 the pixel-to-metre calibration. These controls affect the camera image only.
 
+**Show rule icons**, immediately below the four rule switches, controls the
+symbols independently of their polygons. It is enabled by default. Turn it
+off to keep visible rule areas and outlines while hiding all rule symbols.
+
 ### Cleaning modes
 
 The **Vacuum Mode** select decides the mode for cleans started from Home Assistant (the vacuum's Start, the Vacuum Start button and the `clean_room` / `clean_rooms` actions):

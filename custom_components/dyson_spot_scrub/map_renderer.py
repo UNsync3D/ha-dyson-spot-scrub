@@ -295,8 +295,9 @@ def _render(
         keepout_edges += zip(pts, pts[1:] + pts[:1])
         # A screen-space badge sits on the bottom edge, as in MyDyson. It
         # does not change polygon coordinates or the camera calibration.
-        rule_badges.append((behavior, (min(x for x, _ in pts) + max(x for x, _ in pts)) / 2,
-                            max(y for _, y in pts)))
+        if options["map_show_rule_icons"]:
+            rule_badges.append((behavior, (min(x for x, _ in pts) + max(x for x, _ in pts)) / 2,
+                                max(y for _, y in pts)))
     for z in zones:
         # Accessible-floor outline ('visited') - skip jumps between loops
         visited = z.get("visited", [])

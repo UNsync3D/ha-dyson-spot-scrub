@@ -9,7 +9,7 @@ import sys
 from types import ModuleType
 import unittest
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,11 +58,11 @@ class CapturedRuleTests(unittest.TestCase):
                          ["keepOut", "keepOut", "climbObstacle", "brushBarOff", "noMop"])
         self.assertTrue(all(len(rule["points"]) == 4 for rule in CAPTURE["restrictions"]))
 
-    def test_each_of_sixteen_visibility_combinations_has_its_own_rule_mask(self):
-        keys = list(constants.MAP_RULE_VISIBILITY.values())
+    def test_all_thirty_two_rule_and_icon_visibility_combinations(self):
+        keys = [*constants.MAP_RULE_VISIBILITY.values(), "map_show_rule_icons"]
         hidden, baseline = render()
         self.assertEqual(hidden.getchannel("A").getextrema(), (0, 0))
-        for flags in itertools.product((False, True), repeat=4):
+        for flags in itertools.product((False, True), repeat=5):
             options = dict(zip(keys, flags))
             with self.subTest(options=options):
                 image, calibration = render(options=options)
@@ -71,7 +71,11 @@ class CapturedRuleTests(unittest.TestCase):
                     x = sum(point["x"] for point in rule["points"]) / 4
                     y = sum(point["y"] for point in rule["points"]) / 4
                     alpha = image.getpixel(pixel_for(calibration, x, y))[3]
-                    self.assertEqual(alpha > 0, options[constants.MAP_RULE_VISIBILITY[rule["behavior"]]], rule)
+                    visible = options[constants.MAP_RULE_VISIBILITY[rule["behavior"]]]
+                    self.assertEqual(alpha > 0, visible, rule)
+                    edge_x, edge_y = pixel_for(calibration, x, min(point["y"] for point in rule["points"]))
+                    badge_alpha = image.getpixel((edge_x, edge_y + 9))[3]
+                    self.assertEqual(badge_alpha > 0, visible and options["map_show_rule_icons"], rule)
 
     def test_rectangles_use_the_same_real_coordinates_and_scale(self):
         image, calibration = render(options={key: True for key in constants.MAP_RULE_VISIBILITY.values()})
@@ -150,13 +154,36 @@ class CapturedRuleTests(unittest.TestCase):
                 self.assertGreater(dark, 10)
 
     def test_each_visible_polygon_gets_a_badge_on_its_bottom_edge(self):
-        image, calibration = render(options={key: True for key in constants.MAP_RULE_VISIBILITY.values()})
+        image, calibration = render(options={**{key: True for key in constants.MAP_RULE_VISIBILITY.values()},
+                                             "map_show_rule_icons": True})
         for rule in CAPTURE["restrictions"]:
             xs = [point["x"] for point in rule["points"]]
             ys = [point["y"] for point in rule["points"]]
             x, y = pixel_for(calibration, (min(xs) + max(xs)) / 2, min(ys))
             # The opaque circular background extends outside the polygon.
             self.assertEqual(image.getpixel((x, y + 9))[3], 255)
+
+    def test_icon_switch_changes_only_badge_regions_and_preserves_polygons(self):
+        options = {key: True for key in constants.MAP_RULE_VISIBILITY.values()}
+        with_icons, calibration = render(options={**options, "map_show_rule_icons": True})
+        without_icons, hidden_calibration = render(options={**options, "map_show_rule_icons": False})
+        self.assertEqual(transform(calibration), transform(hidden_calibration))
+        difference = ImageChops.difference(with_icons, without_icons)
+        self.assertIsNotNone(difference.getbbox())
+        for rule in CAPTURE["restrictions"]:
+            xs = [point["x"] for point in rule["points"]]
+            ys = [point["y"] for point in rule["points"]]
+            x, y = pixel_for(calibration, (min(xs) + max(xs)) / 2, min(ys))
+            difference.paste((0, 0, 0, 0), (x - 18, y - 18, x + 19, y + 19))
+        self.assertIsNone(difference.getbbox(), "polygon fills, outlines and all other pixels stay unchanged")
+
+    def test_rule_icons_default_on_and_accept_only_boolean_values(self):
+        key = "map_show_rule_icons"
+        self.assertTrue(normalize()[key])
+        for value in (True, False):
+            self.assertIs(normalize({key: value})[key], value)
+        for value in ("false", 0, 1, None):
+            self.assertIs(normalize({key: value})[key], True)
 
     def test_new_switches_are_independent_validated_booleans_and_default_hidden(self):
         normalized = normalize({"map_show_restrictions": True})
@@ -172,7 +199,7 @@ class CapturedRuleTests(unittest.TestCase):
         for language in ("en", "de", "fr", "nl"):
             data = json.loads((ROOT / f"custom_components/dyson_spot_scrub/translations/{language}.json").read_text(encoding="utf-8"))
             labels = data["options"]["step"]["init"]["sections"]["visibility_settings_section"]["data"]
-            for key in constants.MAP_RULE_VISIBILITY.values():
+            for key in [*constants.MAP_RULE_VISIBILITY.values(), "map_show_rule_icons"]:
                 self.assertTrue(labels[key].strip())
 
 

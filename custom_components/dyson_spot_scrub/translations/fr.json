@@ -507,10 +507,12 @@
               "map_show_thresholds": "Afficher les règles de franchissement des seuils",
               "map_show_mop_only": "Afficher les zones de lavage uniquement",
               "map_show_vacuum_only": "Afficher les zones d’aspiration uniquement",
+              "map_show_rule_icons": "Afficher les icônes des règles",
               "map_floor_fill": "Afficher l'ombrage du sol"
             },
             "data_description": {
               "map_center_room_names": "Place chaque nom de pièce au centre des murs de la pièce. Désactivé, utilise les positions de l'application MyDyson.",
+              "map_show_rule_icons": "Afficher ou masquer les symboles des règles visibles sur la carte. Les zones et leurs contours restent visibles.",
               "map_floor_fill": "Foncé pour le sol que le robot peut atteindre, gris pour les meubles et les autres endroits inaccessibles. Désactivez pour superposer la carte à votre propre plan.",
               "map_show_status_areas": "Pièces colorées qui montrent l'avancement du nettoyage.",
               "map_show_perimeter": "Les murs en traits pleins, et les portes ou passages entre les pièces en pointillés, comme dans l'application MyDyson.",

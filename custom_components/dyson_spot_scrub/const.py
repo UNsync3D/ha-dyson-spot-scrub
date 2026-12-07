@@ -88,6 +88,7 @@ MAP_VISIBILITY_DEFAULTS = {
     "map_show_thresholds": False,
     "map_show_mop_only": False,
     "map_show_vacuum_only": False,
+    "map_show_rule_icons": True,    # symbols only; rule polygons keep their own switches
     # Like the MyDyson app: reachable floor dark, the rest of each room grey.
     # Off for overlaying the map on your own floor plan (FutuRazor, #37).
     "map_floor_fill": True,

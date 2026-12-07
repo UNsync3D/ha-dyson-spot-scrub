@@ -71,12 +71,20 @@ existing meaning. The three new controls are added through the existing
 Visible elements section and have English, German, French and Dutch labels.
 No protocol commands, rules, cleaning modes or release versions are changed.
 
-Offline checks cover all sixteen visibility combinations against the captured
+The following **Show rule icons** switch (`map_show_rule_icons`) defaults to
+on. It hides only the symbols of visible rules, preserving their polygons,
+fills, outlines and calibration. The switch is directly below the four rule
+visibility options and has a label and description in all four languages.
+
+Offline checks cover all thirty-two rule/icon visibility combinations against the captured
 five polygons, unchanged image dimensions/calibration, 50 cm and 120 cm
 rectangles, separate symbol masks, live/static selection, legacy boundary
 polygons, malformed and unknown rules, transparent backgrounds, independent
 options persistence, boolean validation and translation coverage. A schematic
 preview using the captured coordinates is rendered for visual inspection.
+Additional checks verify that disabling icons changes only the badge regions,
+that the icon setting accepts only booleans, and that saving/reopening the
+form preserves an explicit off value without changing rule visibility.
 
 Maintainer live verification on 7 December 2026: the patch's camera image
 shows both keep-out polygons and the threshold, wash-only and vacuum-only
@@ -90,4 +98,7 @@ Assistant configuration. Saving/reopening the options, restart persistence
 and switching maps A > B > A with this display patch were not separately
 reported. Existing one-hour camera map caching is unchanged; switching maps
 or restarting HA requests fresh static map data when its image is viewed.
+
+The subsequent icon-only visibility switch has automated rendering and form
+coverage; its live Home Assistant toggle is still awaiting confirmation.
 

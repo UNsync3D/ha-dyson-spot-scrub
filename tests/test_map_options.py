@@ -93,7 +93,8 @@ class MapRenderingTests(unittest.TestCase):
         empty = self.render(self.hidden)
         self.assertEqual(empty.getchannel('A').getextrema(), (0, 0))
         for key in constants.MAP_VISIBILITY_DEFAULTS:
-            if key == 'map_center_room_names':   # moves names, draws nothing itself
+            if key in ('map_center_room_names', 'map_show_rule_icons'):
+                # These decorate an enabled layer rather than drawing one independently.
                 continue
             visible = self.render({**self.hidden, key: True})
             self.assertEqual(visible.size, empty.size, key)

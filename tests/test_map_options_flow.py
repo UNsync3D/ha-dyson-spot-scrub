@@ -213,6 +213,23 @@ class MapOptionsFlowTests(unittest.IsolatedAsyncioTestCase):
         result = await self.flow.async_step_init({'visibility_settings_section': {'map_show_mop_only': 'true'}})
         self.assertEqual(result['errors']['base'], 'invalid_map_option')
 
+    async def test_rule_icons_default_order_save_and_reopen(self):
+        rule_keys = ['map_show_restrictions', 'map_show_thresholds', 'map_show_mop_only', 'map_show_vacuum_only']
+        self.flow.config_entry.options.update({key: True for key in rule_keys})
+        form = await self.flow.async_step_init()
+        visible = form['data_schema']({})['visibility_settings_section']
+        self.assertTrue(visible['map_show_rule_icons'])
+        names = list(visible)
+        index = names.index('map_show_rule_icons')
+        self.assertEqual(names[index - 4:index], rule_keys)
+        saved = await self.flow.async_step_init({'visibility_settings_section': {'map_show_rule_icons': False}})
+        self.assertEqual(saved['type'], 'create_entry')
+        self.assertFalse(saved['data']['map_show_rule_icons'])
+        self.assertTrue(all(saved['data'][key] for key in rule_keys))
+        self.flow.config_entry.options = saved['data']
+        reopened = await self.flow.async_step_init()
+        self.assertFalse(reopened['data_schema']({})['visibility_settings_section']['map_show_rule_icons'])
+
     def test_every_option_has_a_label(self):
         strings = json.loads((Path(__file__).resolve().parents[1] /
                               'custom_components/dyson_spot_scrub/strings.json').read_text())

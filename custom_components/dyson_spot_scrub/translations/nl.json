@@ -507,10 +507,12 @@
               "map_show_thresholds": "Regels voor het oversteken van drempels tonen",
               "map_show_mop_only": "Zones voor alleen dweilen tonen",
               "map_show_vacuum_only": "Zones voor alleen stofzuigen tonen",
+              "map_show_rule_icons": "Regelpictogrammen tonen",
               "map_floor_fill": "Vloerarcering tonen"
             },
             "data_description": {
               "map_center_room_names": "Zet elke kamernaam in het midden van de muren van de kamer. Uit gebruikt de posities van de MyDyson-app.",
+              "map_show_rule_icons": "Pictogrammen voor zichtbare kaartregels tonen of verbergen. Gebieden en omtrekken blijven zichtbaar.",
               "map_floor_fill": "Donker voor de vloer die de robot kan bereiken, grijs voor meubels en andere plekken die hij niet kan bereiken. Zet uit om de kaart over je eigen plattegrond te leggen.",
               "map_show_status_areas": "Gekleurde kamervlakken die de voortgang van het schoonmaken tonen.",
               "map_show_perimeter": "Muren als doorgetrokken lijnen, en deuren of doorgangen tussen kamers als stippellijnen, zoals in de MyDyson-app.",

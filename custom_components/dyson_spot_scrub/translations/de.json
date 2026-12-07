@@ -357,10 +357,12 @@
               "map_show_thresholds": "Regeln zum Überwinden von Schwellen anzeigen",
               "map_show_mop_only": "Bereiche „Nur waschen“ anzeigen",
               "map_show_vacuum_only": "Bereiche „Nur saugen“ anzeigen",
+              "map_show_rule_icons": "Regelsymbole anzeigen",
               "map_floor_fill": "Bodenschattierung anzeigen"
             },
             "data_description": {
               "map_center_room_names": "Setzt jeden Raumnamen in die Mitte der Wände des Raums. Aus verwendet die Positionen der MyDyson-App.",
+              "map_show_rule_icons": "Symbole für eingeblendete Kartenregeln anzeigen oder ausblenden. Bereiche und Umrisse bleiben sichtbar.",
               "map_floor_fill": "Dunkel für den Boden, den der Roboter erreicht, grau für Möbel und andere Stellen, die er nicht erreicht. Ausschalten, um die Karte über deinen eigenen Grundriss zu legen.",
               "map_show_status_areas": "Farbige Raumflächen, die den Reinigungsfortschritt zeigen.",
               "map_show_perimeter": "Wände als durchgezogene Linien und Türen oder Durchgänge zwischen Räumen als gestrichelte Linien, wie in der MyDyson-App.",
