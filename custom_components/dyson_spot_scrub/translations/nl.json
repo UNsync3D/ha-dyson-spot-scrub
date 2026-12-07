@@ -504,23 +504,37 @@
               "map_show_grid": "Raster tonen",
               "map_show_dock": "Laadstation tonen",
               "map_show_restrictions": "Verboden zones tonen",
-              "map_rule_keepout_use_default_color": "Standaardkleur voor verboden zones gebruiken",
-              "map_rule_keepout_color": "Kleur van verboden zones",
               "map_show_thresholds": "Regels voor het oversteken van drempels tonen",
-              "map_rule_threshold_use_default_color": "Standaardkleur voor drempels gebruiken",
-              "map_rule_threshold_color": "Kleur van drempelregels",
               "map_show_mop_only": "Zones voor alleen dweilen tonen",
-              "map_rule_mop_only_use_default_color": "Standaardkleur voor alleen dweilen gebruiken",
-              "map_rule_mop_only_color": "Kleur voor alleen dweilen",
               "map_show_vacuum_only": "Zones voor alleen stofzuigen tonen",
-              "map_rule_vacuum_only_use_default_color": "Standaardkleur voor alleen stofzuigen gebruiken",
-              "map_rule_vacuum_only_color": "Kleur voor alleen stofzuigen",
               "map_show_rule_icons": "Regelpictogrammen tonen",
               "map_floor_fill": "Vloerarcering tonen"
             },
             "data_description": {
               "map_center_room_names": "Zet elke kamernaam in het midden van de muren van de kamer. Uit gebruikt de posities van de MyDyson-app.",
               "map_show_rule_icons": "Pictogrammen voor zichtbare kaartregels tonen of verbergen. Gebieden en omtrekken blijven zichtbaar.",
+              "map_floor_fill": "Donker voor de vloer die de robot kan bereiken, grijs voor meubels en andere plekken die hij niet kan bereiken. Zet uit om de kaart over je eigen plattegrond te leggen.",
+              "map_show_status_areas": "Gekleurde kamervlakken die de voortgang van het schoonmaken tonen.",
+              "map_show_perimeter": "Muren als doorgetrokken lijnen, en deuren of doorgangen tussen kamers als stippellijnen, zoals in de MyDyson-app.",
+              "map_show_visited_paths": "Omtrek van de vloer die de robot in elke kamer kan bereiken. Gaat om meubels heen.",
+              "map_show_grid": "Inclusief afstandslabels en de markering van de kaartoorsprong.",
+              "map_show_legend": "De legenda heeft eigen kamerlabels, los van Kamernamen tonen."
+            }
+          },
+          "rule_colors_section": {
+            "name": "Regelkleuren",
+            "description": "Pas de kleuren van de vier regeltypen aan. De standaardmodus herstelt de gewone weergave en bewaart uw eigen kleurkeuze.",
+            "data": {
+              "map_rule_keepout_use_default_color": "Standaardkleur voor verboden zones gebruiken",
+              "map_rule_keepout_color": "Kleur van verboden zones",
+              "map_rule_threshold_use_default_color": "Standaardkleur voor drempels gebruiken",
+              "map_rule_threshold_color": "Kleur van drempelregels",
+              "map_rule_mop_only_use_default_color": "Standaardkleur voor alleen dweilen gebruiken",
+              "map_rule_mop_only_color": "Kleur voor alleen dweilen",
+              "map_rule_vacuum_only_use_default_color": "Standaardkleur voor alleen stofzuigen gebruiken",
+              "map_rule_vacuum_only_color": "Kleur voor alleen stofzuigen"
+            },
+            "data_description": {
               "map_rule_keepout_use_default_color": "Aan gebruikt de standaardkleur. Uit gebruikt de eigen kleur hieronder. Uw eigen kleurkeuze blijft opgeslagen.",
               "map_rule_keepout_color": "Gebruikt wanneer de standaardkleur uit staat. Verandert de omtrek, vultint en pictogramachtergrond.",
               "map_rule_threshold_use_default_color": "Aan gebruikt de standaardkleur. Uit gebruikt de eigen kleur hieronder. Uw eigen kleurkeuze blijft opgeslagen.",
@@ -528,13 +542,7 @@
               "map_rule_mop_only_use_default_color": "Aan gebruikt de standaardkleur. Uit gebruikt de eigen kleur hieronder. Uw eigen kleurkeuze blijft opgeslagen.",
               "map_rule_mop_only_color": "Gebruikt wanneer de standaardkleur uit staat. Verandert de omtrek, vultint en pictogramachtergrond.",
               "map_rule_vacuum_only_use_default_color": "Aan gebruikt de standaardkleur. Uit gebruikt de eigen kleur hieronder. Uw eigen kleurkeuze blijft opgeslagen.",
-              "map_rule_vacuum_only_color": "Gebruikt wanneer de standaardkleur uit staat. Verandert de omtrek, vultint en pictogramachtergrond.",
-              "map_floor_fill": "Donker voor de vloer die de robot kan bereiken, grijs voor meubels en andere plekken die hij niet kan bereiken. Zet uit om de kaart over je eigen plattegrond te leggen.",
-              "map_show_status_areas": "Gekleurde kamervlakken die de voortgang van het schoonmaken tonen.",
-              "map_show_perimeter": "Muren als doorgetrokken lijnen, en deuren of doorgangen tussen kamers als stippellijnen, zoals in de MyDyson-app.",
-              "map_show_visited_paths": "Omtrek van de vloer die de robot in elke kamer kan bereiken. Gaat om meubels heen.",
-              "map_show_grid": "Inclusief afstandslabels en de markering van de kaartoorsprong.",
-              "map_show_legend": "De legenda heeft eigen kamerlabels, los van Kamernamen tonen."
+              "map_rule_vacuum_only_color": "Gebruikt wanneer de standaardkleur uit staat. Verandert de omtrek, vultint en pictogramachtergrond."
             }
           }
         }

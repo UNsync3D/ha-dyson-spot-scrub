@@ -201,6 +201,14 @@ class CapturedRuleTests(unittest.TestCase):
             labels = data["options"]["step"]["init"]["sections"]["visibility_settings_section"]["data"]
             for key in [*constants.MAP_RULE_VISIBILITY.values(), "map_show_rule_icons"]:
                 self.assertTrue(labels[key].strip())
+            colors = data["options"]["step"]["init"]["sections"]["rule_colors_section"]
+            self.assertTrue(colors["name"].strip())
+            self.assertEqual(set(colors["data"]), set(constants.MAP_RULE_COLOR_DEFAULTS))
+            self.assertEqual(set(colors["data_description"]), set(constants.MAP_RULE_COLOR_DEFAULTS))
+            for key in constants.MAP_RULE_COLOR_DEFAULTS:
+                self.assertNotIn(key, labels)
+                self.assertTrue(colors["data"][key].strip())
+                self.assertTrue(colors["data_description"][key].strip())
 
 
 class RuleColorTests(unittest.TestCase):

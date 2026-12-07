@@ -4,7 +4,8 @@ Built on main commit `595f661332a7ed4205ae67c0f8302a0cfaa2ecfd` (v1.4.5).
 
 The integration's Configure dialog contains retention (0–60 minutes, default 5),
 Keep last cleaning map, Transparent background, and collapsed Appearance and
-Visible elements sections. Settings apply on the next camera refresh, including
+Visible elements sections, plus a separate collapsed Rule colors section.
+Settings apply on the next camera refresh, including
 to a retained image, without reloading the integration or fetching another map.
 
 Path width is 1–15 source-image pixels. Glow width is its total width, 0–25
@@ -73,7 +74,7 @@ No protocol commands, rules, cleaning modes or release versions are changed.
 
 The following **Show rule icons** switch (`map_show_rule_icons`) defaults to
 on. It hides only the symbols of visible rules, preserving their polygons,
-fills, outlines and calibration. The switch follows the four rule groups
+fills, outlines and calibration. The switch follows the four rule visibility controls
 and has a label and description in all four languages.
 
 Offline checks cover all thirty-two rule/icon visibility combinations against the captured
@@ -104,8 +105,9 @@ coverage; its live Home Assistant toggle is still awaiting confirmation.
 
 ### Per-type rule colors
 
-Each rule's visibility switch is immediately followed by a standard-color
-switch and a native RGB selector. The new options are separate from the
+The Rule colors section contains each type's standard-color switch and native
+RGB selector. It is collapsed initially; the four visibility switches and the
+icon control stay in Visible elements. The options are separate from the
 legacy wall-styling controls, which remain hidden. Standard mode defaults to
 on and uses the existing rule color; changing to standard retains the stored
 custom RGB choice. Custom colors affect the outline, translucent fill and
@@ -117,7 +119,13 @@ outline/fill/icon pixels, symbol contrast, unchanged geometry and independent
 area/icon visibility. Both standard preview images (icons on/off) were
 compared with the previous version and are pixel-identical.
 
-Live color acceptance remains to be confirmed: choose a different color for
-each type, save/reopen, return one type to standard, and re-enable its custom
-mode to confirm that its previous choice is retained.
+Live custom-color rendering was confirmed on 8 December 2026 using
+`Screenshot 2026-12-07 235910.png`. The initial configuration screenshot showed
+raw option keys; the maintainer confirmed that a full frontend reload restored
+the readable labels. The translation strings were present in the package.
+
+The new section layout has form tests for default collapse, correct label
+paths in all languages, existing flat preferences and saving/reopening.
+Its live layout and the explicit return-to-standard/custom-mode round trip
+remain to be confirmed.
 
