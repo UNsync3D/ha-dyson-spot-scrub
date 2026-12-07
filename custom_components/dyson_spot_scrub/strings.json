@@ -504,6 +504,9 @@
               "map_show_grid": "Show grid",
               "map_show_dock": "Show charging station",
               "map_show_restrictions": "Show keep-out zones",
+              "map_show_thresholds": "Show threshold crossing rules",
+              "map_show_mop_only": "Show wash-only zones",
+              "map_show_vacuum_only": "Show vacuum-only zones",
               "map_floor_fill": "Show floor shading"
             },
             "data_description": {

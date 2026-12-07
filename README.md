@@ -189,7 +189,16 @@ The map refreshes about every 5 seconds while the robot is cleaning, and every 6
 - **Retention:** how long the finished map stays (0–60 minutes), or keep the last map until the next clean.
 - **Transparent background:** for laying the map over your own floor plan.
 - **Appearance:** path colours for vacuum, mop and vacuum-and-mop, path and glow width, and per-room colours.
-- **Visible elements:** furniture, room names (and **Center room names**, or Dyson's positions), room areas, legend, cleaning status, walls, floor outlines, grid, dock, keep-out zones, and **Show floor shading**.
+- **Visible elements:** furniture, room names (and **Center room names**, or Dyson's positions), room areas, legend, cleaning status, walls, floor outlines, grid, dock, keep-out zones, threshold crossing rules, wash-only zones, vacuum-only zones, and **Show floor shading**.
+
+Map rules have four independent visibility switches. Each visible rule has a
+tinted polygon, a dashed outline and a matching symbol: a ban symbol for keep
+out, a robot on a ramp for threshold crossing, a water drop for wash only, and
+a crossed-out mop roller for vacuum only. The existing keep-out switch still
+controls only keep-out zones. All four rule types default to hidden; existing
+saved keep-out visibility is preserved. Hidden rules still contribute to the
+map extent, so switching their visibility does not move the image or change
+the pixel-to-metre calibration. These controls affect the camera image only.
 
 ### Cleaning modes
 

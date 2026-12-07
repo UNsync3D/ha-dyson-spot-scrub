@@ -48,3 +48,46 @@ Home Assistant frontend test.
 8. Verify overlay alignment is unchanged when individual layers are hidden.
 
 Robot behavior and the real Home Assistant dialog still require these live tests.
+
+## Map-rule display patch for integration 2.3.1
+
+The 7 December 2026 capture contains five rules on map `1784483068`: two
+`keepOut`, one `climbObstacle`, one `brushBarOff` and one `noMop`. They are all
+returned under the persistent map's `restrictions` field, including the
+threshold rule; the separate `thresholds` field is empty. The fixture retains
+only the map ID and rule polygons/behaviors, without the full debug log.
+
+The renderer maps these behaviors to independent visibility controls:
+
+| Behavior | Option | Symbol |
+|---|---|---|
+| `keepOut` | `map_show_restrictions` | Ban |
+| `climbObstacle` | `map_show_thresholds` | Robot and ramp |
+| `brushBarOff` | `map_show_mop_only` | Water drop |
+| `noMop` | `map_show_vacuum_only` | Crossed-out mop roller |
+
+All rule types default to hidden. The saved keep-out setting retains its
+existing meaning. The three new controls are added through the existing
+Visible elements section and have English, German, French and Dutch labels.
+No protocol commands, rules, cleaning modes or release versions are changed.
+
+Offline checks cover all sixteen visibility combinations against the captured
+five polygons, unchanged image dimensions/calibration, 50 cm and 120 cm
+rectangles, separate symbol masks, live/static selection, legacy boundary
+polygons, malformed and unknown rules, transparent backgrounds, independent
+options persistence, boolean validation and translation coverage. A schematic
+preview using the captured coordinates is rendered for visual inspection.
+
+Maintainer live verification on 7 December 2026: the patch's camera image
+shows both keep-out polygons and the threshold, wash-only and vacuum-only
+polygons with their corresponding symbols. The maintainer reported that the
+display looks correct and that activating the rule types individually works.
+Evidence: the supplied screenshot named `Screenshot 2026-12-07 222436.png`
+and the accompanying chat confirmation.
+
+The report confirms rendering and individual activation in the real Home
+Assistant configuration. Saving/reopening the options, restart persistence
+and switching maps A > B > A with this display patch were not separately
+reported. Existing one-hour camera map caching is unchanged; switching maps
+or restarting HA requests fresh static map data when its image is viewed.
+

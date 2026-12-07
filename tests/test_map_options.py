@@ -78,6 +78,9 @@ class MapRenderingTests(unittest.TestCase):
                     'furniture': [{'points': [[0, 0], [.3, 0], [.3, .3]]}],
                     'restrictions': [{'points': [[.7, .7], [1, .7], [1, 1]]}],
                     'dockLocation': {'x': 0, 'y': 1}}
+        self.map['restrictions'].extend(
+            {'behavior': behavior, 'points': [[.7, .7], [1, .7], [1, 1]]}
+            for behavior in constants.MAP_RULE_VISIBILITY if behavior != 'keepOut')
         self.hidden = {key: False for key in constants.MAP_VISIBILITY_DEFAULTS}
         self.hidden.update(map_transparent_background=True, map_glow_width=0,
                            map_floor_fill=False)

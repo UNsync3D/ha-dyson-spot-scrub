@@ -186,6 +186,33 @@ class MapOptionsFlowTests(unittest.IsolatedAsyncioTestCase):
             result = await self.flow.async_step_init({section: bad})
             self.assertEqual(result['errors']['base'], 'invalid_map_option', bad)
 
+    async def test_rule_visibility_switches_save_and_reopen_independently(self):
+        self.flow.config_entry.options.update(map_show_restrictions=True, map_show_vacuum_only=True)
+        result = await self.flow.async_step_init()
+        visible = result['data_schema']({})['visibility_settings_section']
+        self.assertTrue(visible['map_show_restrictions'])
+        self.assertFalse(visible['map_show_thresholds'])
+        self.assertFalse(visible['map_show_mop_only'])
+        self.assertTrue(visible['map_show_vacuum_only'])
+        saved = await self.flow.async_step_init({'visibility_settings_section': {
+            'map_show_thresholds': True, 'map_show_mop_only': True,
+            'map_show_restrictions': False}})
+        self.assertEqual(saved['type'], 'create_entry')
+        self.assertFalse(saved['data']['map_show_restrictions'])
+        self.assertTrue(saved['data']['map_show_thresholds'])
+        self.assertTrue(saved['data']['map_show_mop_only'])
+        self.assertTrue(saved['data']['map_show_vacuum_only'])
+        self.assertTrue(saved['data']['log_mqtt'])
+        self.flow.config_entry.options = saved['data']
+        reopened = await self.flow.async_step_init()
+        visible = reopened['data_schema']({})['visibility_settings_section']
+        self.assertFalse(visible['map_show_restrictions'])
+        self.assertTrue(visible['map_show_mop_only'])
+
+    async def test_rule_visibility_rejects_non_boolean_submission(self):
+        result = await self.flow.async_step_init({'visibility_settings_section': {'map_show_mop_only': 'true'}})
+        self.assertEqual(result['errors']['base'], 'invalid_map_option')
+
     def test_every_option_has_a_label(self):
         strings = json.loads((Path(__file__).resolve().parents[1] /
                               'custom_components/dyson_spot_scrub/strings.json').read_text())

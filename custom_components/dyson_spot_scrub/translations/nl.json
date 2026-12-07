@@ -504,6 +504,9 @@
               "map_show_grid": "Raster tonen",
               "map_show_dock": "Laadstation tonen",
               "map_show_restrictions": "Verboden zones tonen",
+              "map_show_thresholds": "Regels voor het oversteken van drempels tonen",
+              "map_show_mop_only": "Zones voor alleen dweilen tonen",
+              "map_show_vacuum_only": "Zones voor alleen stofzuigen tonen",
               "map_floor_fill": "Vloerarcering tonen"
             },
             "data_description": {

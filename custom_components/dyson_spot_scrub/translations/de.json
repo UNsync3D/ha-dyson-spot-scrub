@@ -354,6 +354,9 @@
               "map_show_grid": "Raster anzeigen",
               "map_show_dock": "Ladestation anzeigen",
               "map_show_restrictions": "Sperrzonen anzeigen",
+              "map_show_thresholds": "Regeln zum Überwinden von Schwellen anzeigen",
+              "map_show_mop_only": "Bereiche „Nur waschen“ anzeigen",
+              "map_show_vacuum_only": "Bereiche „Nur saugen“ anzeigen",
               "map_floor_fill": "Bodenschattierung anzeigen"
             },
             "data_description": {

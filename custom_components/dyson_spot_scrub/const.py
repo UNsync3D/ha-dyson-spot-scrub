@@ -85,9 +85,20 @@ MAP_VISIBILITY_DEFAULTS = {
     "map_show_grid": False,
     "map_show_dock": True,
     "map_show_restrictions": False,   # keep-out zones hidden unless switched on
+    "map_show_thresholds": False,
+    "map_show_mop_only": False,
+    "map_show_vacuum_only": False,
     # Like the MyDyson app: reachable floor dark, the rest of each room grey.
     # Off for overlaying the map on your own floor plan (FutuRazor, #37).
     "map_floor_fill": True,
+}
+# REST restriction behaviors observed on RB05, 7 December 2026. Each rule type
+# has its own visibility switch; the existing keep-out option keeps its meaning.
+MAP_RULE_VISIBILITY = {
+    "keepOut": "map_show_restrictions",
+    "climbObstacle": "map_show_thresholds",
+    "brushBarOff": "map_show_mop_only",
+    "noMop": "map_show_vacuum_only",
 }
 MAP_DEFAULTS = {
     **MAP_RETENTION_DEFAULTS,
