@@ -176,6 +176,9 @@ class FloorFillTests(unittest.TestCase):
             "map_show_status_areas": False, "map_show_perimeter": True,
             "map_show_visited_paths": True, "map_show_grid": False,
             "map_show_dock": True, "map_show_restrictions": False,
+            "map_show_thresholds": False, "map_show_mop_only": False,
+            "map_show_vacuum_only": False,
+            "map_show_rule_icons": True,
             "map_floor_fill": True})
         self.assertTrue(constants.MAP_DEFAULTS["map_floor_fill"])
         self.assertFalse(constants.MAP_DEFAULTS["map_room_colors"])

@@ -38,8 +38,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from .const import MAP_PATH_ACTIONS, MAP_WALL_DEFAULTS
-from .map_options import map_options
+from .const import MAP_PATH_ACTIONS, MAP_RULE_VISIBILITY, MAP_WALL_DEFAULTS
+from .map_options import map_options, rule_colors
 from .room_locator import dock_room, room_outlines
 
 try:
@@ -280,17 +280,25 @@ def _render(
                         if room_colors else floor_fill)
                 _poly_alpha(img, [txy(p) for p in visited], fill, (0, 0, 0, 0))
 
-    # ── 5. Keep-out zones, floor outlines, then walls and room boundaries ──
+    # ── 5. Map rules, floor outlines, then walls and room boundaries ────────
     draw = ImageDraw.Draw(img)
-    keepout = tuple(options["map_keepout_color"])
+    colors = rule_colors(options)
     keepout_width = max(1, round(options["map_keepout_thickness_cm"] / 100 * scale))
-    keepout_edges = []      # outlines are drawn over the walls, as in the app
-    for r in (_get_restrictions(map_data, live_data) if options["map_show_restrictions"] else []):
-        bnd = r.get("points") or r.get("boundary") or []
-        if len(bnd) >= 3:
-            pts = txy_list(bnd)
-            _poly_alpha(img, pts, keepout + (KEEPOUT_FILL[3],), (0, 0, 0, 0))
-            keepout_edges += zip(pts, pts[1:] + pts[:1])
+    rule_outlines = []      # outlines are drawn over the walls, as in the app
+    rule_badges = []
+    for restriction in _get_restrictions(map_data, live_data):
+        behavior = restriction.get("behavior", "keepOut")
+        if not options[MAP_RULE_VISIBILITY[behavior]]:
+            continue
+        color = colors[behavior]
+        pts = txy_list(_restriction_points(restriction))
+        _poly_alpha(img, pts, color + (KEEPOUT_FILL[3],), (0, 0, 0, 0))
+        rule_outlines.append((list(zip(pts, pts[1:] + pts[:1])), color))
+        # A screen-space badge sits on the bottom edge, as in MyDyson. It
+        # does not change polygon coordinates or the camera calibration.
+        if options["map_show_rule_icons"]:
+            rule_badges.append((behavior, color, (min(x for x, _ in pts) + max(x for x, _ in pts)) / 2,
+                                max(y for _, y in pts)))
     for z in zones:
         # Accessible-floor outline ('visited') - skip jumps between loops
         visited = z.get("visited", [])
@@ -344,8 +352,8 @@ def _render(
             _draw_lines(img, [(txy(a), txy(b)) for a, b in lines],
                         _line_color(options, colour_key, auto_colour, auto_white),
                         width(width_key), options[style_key])
-    _draw_lines(img, keepout_edges, keepout + (255,), keepout_width,
-                options["map_keepout_style"])
+    for edges, color in rule_outlines:
+        _draw_lines(img, edges, color + (255,), keepout_width, options["map_keepout_style"])
 
     # ── 6. Furniture ──────────────────────────────────────────────────────────
     for f in (_get_furniture(map_data, live_data) if options["map_show_furniture"] else []):
@@ -428,6 +436,11 @@ def _render(
             _draw_centered_text(draw, lx, ly - 12, name, font_l, label_col)
         if options["map_show_room_areas"]:
             _draw_area_label(draw, lx, ly + 2, z.get("area", 0), font_s, area_col)
+    # Rule badges remain readable above paths, furniture and room labels.
+    badge_size = max(18, min(32, round(scale * 0.4)))
+    for behavior, color, cx, cy in rule_badges:
+        badge = _rule_badge(behavior, color, badge_size)
+        img.alpha_composite(badge, (round(cx - badge_size / 2), round(cy - badge_size / 2)))
     if options["map_show_legend"]:
         _draw_legend(img, zones, font_s, options["map_room_colors"], map_id)
 
@@ -752,8 +765,7 @@ def _collect_all_coords(
             pts.append(_pt(p))
 
     for r in _get_restrictions(map_data, live_data):
-        for p in (r.get("points") or r.get("boundary") or []):
-            pts.append(_pt(p))
+        pts.extend(_restriction_points(r))
 
     dock = _get_dock(map_data, live_data)
     if dock:
@@ -770,9 +782,70 @@ def _collect_all_coords(
 
 
 def _get_restrictions(map_data: dict, live_data: dict | None) -> list[dict]:
+    """All supported rules, including hidden ones so visibility never shifts bounds."""
     src = live_data if live_data else map_data
     rests = src.get("restrictions") or map_data.get("restrictions") or []
-    return [r for r in rests if r.get("behavior", "keepOut") == "keepOut" or "keepOut" in str(r.get("behavior", ""))]
+    if not isinstance(rests, list):
+        return []
+    return [r for r in rests if isinstance(r, dict)
+            and isinstance(r.get("behavior", "keepOut"), str)
+            and r.get("behavior", "keepOut") in MAP_RULE_VISIBILITY
+            and _restriction_points(r)]
+
+
+def _restriction_points(restriction: dict) -> list[tuple[float, float]]:
+    """Ignore an unusable rule without losing the rest of the floor plan."""
+    points = restriction.get("points") or restriction.get("boundary") or []
+    if not isinstance(points, (list, tuple)) or len(points) < 3:
+        return []
+    try:
+        normalized = [_pt(point) for point in points]
+    except (KeyError, TypeError, ValueError, IndexError, OverflowError):
+        return []
+    return normalized if all(math.isfinite(v) for point in normalized for v in point) else []
+
+
+@lru_cache(maxsize=32)
+def _rule_badge(behavior: str, color: tuple[int, int, int], size: int):
+    """Draw four distinct symbols without fonts or external icon assets.
+
+    Ban, obstacle/ramp, water drop, and crossed-out mop roller follow the
+    meanings of MyDyson's keep-out, threshold, wash-only and vacuum-only rules.
+    Draw at four times the final size to keep small map markers smooth.
+    """
+    factor = 4
+    badge = Image.new("RGBA", (32 * factor, 32 * factor), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(badge)
+    dark = sum(channel * weight for channel, weight in zip(color, (0.299, 0.587, 0.114))) < 110
+    ink = (245, 245, 248, 255) if dark else (12, 12, 16, 255)
+    fill = color + (255,)
+
+    def points(values):
+        return [(round((16 + x) * factor), round((16 + y) * factor)) for x, y in values]
+
+    def box(x0, y0, x1, y1):
+        return (*points([(x0, y0)])[0], *points([(x1, y1)])[0])
+
+    border = (180, 180, 185, 255) if dark else (45, 45, 48, 255)
+    draw.ellipse(box(-15, -15, 15, 15), fill=fill, outline=border, width=factor)
+    if behavior == "keepOut":
+        draw.ellipse(box(-8, -8, 8, 8), outline=ink, width=2 * factor)
+        draw.line(points([(-6, -6), (6, 6)]), fill=ink, width=2 * factor)
+    elif behavior == "climbObstacle":
+        draw.polygon(points([(-11, 9), (11, 9), (11, -1)]), fill=ink)
+        draw.polygon(points([(-10, -3), (2, -9), (5, -3), (-7, 3)]), fill=ink)
+        draw.ellipse(box(-8, 0, -4, 4), fill=ink)
+        draw.ellipse(box(1, -5, 5, -1), fill=ink)
+    elif behavior == "brushBarOff":
+        draw.polygon(points([(0, -11), (-6, -2), (6, -2)]), fill=ink)
+        draw.ellipse(box(-6.5, -5, 6.5, 9), fill=ink)
+    elif behavior == "noMop":
+        draw.rounded_rectangle(box(-10, -5, 10, 5), radius=4 * factor, fill=ink)
+        for offset in (-5, 2):
+            draw.line(points([(offset, -3), (offset + 5, 3)]), fill=fill, width=factor)
+        draw.line(points([(-11, -9), (11, 9)]), fill=fill, width=5 * factor)
+        draw.line(points([(-11, -9), (11, 9)]), fill=ink, width=2 * factor)
+    return badge.resize((size, size), Image.Resampling.LANCZOS)
 
 
 def _get_furniture(map_data: dict, live_data: dict | None) -> list[dict]:
