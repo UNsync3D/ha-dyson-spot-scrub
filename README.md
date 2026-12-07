@@ -200,9 +200,17 @@ saved keep-out visibility is preserved. Hidden rules still contribute to the
 map extent, so switching their visibility does not move the image or change
 the pixel-to-metre calibration. These controls affect the camera image only.
 
-**Show rule icons**, immediately below the four rule switches, controls the
+**Show rule icons**, immediately after the four rule groups, controls the
 symbols independently of their polygons. It is enabled by default. Turn it
 off to keep visible rule areas and outlines while hiding all rule symbols.
+
+Each rule visibility switch is followed by **Use default color** and a native
+RGB color picker. Standard mode is on initially and preserves the existing
+amber appearance. To customize a type, turn its standard-color switch off,
+choose a color and save. The outline, fill tint and symbol background use
+that color. Enable standard mode to restore the usual appearance; the custom
+choice remains saved for later. Other rule types keep their own settings.
+Symbols use light or dark ink to stay readable on the selected background.
 
 ### Cleaning modes
 

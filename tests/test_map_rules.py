@@ -203,5 +203,105 @@ class CapturedRuleTests(unittest.TestCase):
                 self.assertTrue(labels[key].strip())
 
 
+class RuleColorTests(unittest.TestCase):
+    COLORS = {"keepOut": (230, 60, 80), "climbObstacle": (40, 190, 110),
+              "brushBarOff": (50, 130, 240), "noMop": (185, 90, 225)}
+
+    def options(self):
+        options = {key: True for key in constants.MAP_RULE_VISIBILITY.values()}
+        options["map_show_rule_icons"] = True
+        for behavior, (standard, color) in constants.MAP_RULE_COLOR_OPTIONS.items():
+            options.update({standard: False, color: list(self.COLORS[behavior])})
+        return options
+
+    def test_standard_mode_remembers_each_custom_color_independently(self):
+        standard_colors = renderer.rule_colors()
+        self.assertEqual(set(standard_colors.values()), {(245, 158, 11)})
+        for behavior, (standard, color) in constants.MAP_RULE_COLOR_OPTIONS.items():
+            options = {color: list(self.COLORS[behavior])}
+            before = deepcopy(options)
+            self.assertEqual(renderer.rule_colors(options), standard_colors)
+            options[standard] = False
+            colors = renderer.rule_colors(options)
+            self.assertEqual(colors[behavior], self.COLORS[behavior])
+            for other in colors.keys() - {behavior}:
+                self.assertEqual(colors[other], standard_colors[other])
+            options[standard] = True
+            self.assertEqual(renderer.rule_colors(options), standard_colors)
+            self.assertEqual(normalize(options)[color], before[color])
+
+    def test_custom_rgb_and_default_modes_are_validated_without_mutation(self):
+        for behavior, (standard, color) in constants.MAP_RULE_COLOR_OPTIONS.items():
+            for invalid in ([True, 0, 0], [1.5, 0, 0], [256, 0, 0], [-1, 0, 0],
+                            [0, 0], [float("nan"), 0, 0], "#ffffff", False):
+                with self.subTest(behavior=behavior, invalid=invalid):
+                    self.assertEqual(renderer.rule_colors({standard: False, color: invalid})[behavior],
+                                     (245, 158, 11))
+            for invalid in ("false", 0, 1, None):
+                self.assertTrue(normalize({standard: invalid})[standard])
+            options = {standard: False, color: [0, 128, 255]}
+            before = deepcopy(options)
+            self.assertEqual(renderer.rule_colors(options)[behavior], (0, 128, 255))
+            self.assertEqual(options, before)
+
+    def test_custom_colors_reach_fills_outlines_and_icon_backgrounds(self):
+        image, calibration = render(options=self.options())
+        for rule in CAPTURE["restrictions"]:
+            color = self.COLORS[rule["behavior"]]
+            xs, ys = [p["x"] for p in rule["points"]], [p["y"] for p in rule["points"]]
+            cx, cy = pixel_for(calibration, (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
+            self.assertEqual(image.getpixel((cx, cy)), color + (35,))
+            left, top = pixel_for(calibration, min(xs), max(ys))
+            _, bottom = pixel_for(calibration, min(xs), min(ys))
+            self.assertTrue(any(image.getpixel((left, y)) == color + (255,)
+                                for y in range(top + 2, bottom - 2)))
+            badge_x, badge_y = pixel_for(calibration, (min(xs) + max(xs)) / 2, min(ys))
+            background = image.getpixel((badge_x + 9, badge_y - 9))
+            self.assertEqual(background[3], 255)
+            self.assertTrue(all(abs(actual - chosen) <= 4 for actual, chosen in zip(background[:3], color)),
+                            (rule["behavior"], background, color))
+
+    def test_restoring_one_standard_color_keeps_other_types_and_custom_choice(self):
+        options = self.options()
+        custom, calibration = render(options=options)
+        standard, color_key = constants.MAP_RULE_COLOR_OPTIONS["keepOut"]
+        options[standard] = True
+        restored, restored_calibration = render(options=options)
+        self.assertEqual(transform(calibration), transform(restored_calibration))
+        for rule in CAPTURE["restrictions"]:
+            x = sum(p["x"] for p in rule["points"]) / 4
+            y = sum(p["y"] for p in rule["points"]) / 4
+            color = (245, 158, 11) if rule["behavior"] == "keepOut" else self.COLORS[rule["behavior"]]
+            self.assertEqual(restored.getpixel(pixel_for(calibration, x, y)), color + (35,))
+        self.assertEqual(options[color_key], list(self.COLORS["keepOut"]))
+        options[standard] = False
+        self.assertEqual(render(options=options)[0].tobytes(), custom.tobytes())
+
+    def test_color_choice_preserves_geometry_and_respects_both_visibility_controls(self):
+        options = self.options()
+        _, standard_calibration = render()
+        with_icons, calibration = render(options=options)
+        self.assertEqual(transform(calibration), transform(standard_calibration))
+        no_icons, no_icons_calibration = render(options={**options, "map_show_rule_icons": False})
+        self.assertEqual(transform(calibration), transform(no_icons_calibration))
+        self.assertNotEqual(no_icons.tobytes(), with_icons.tobytes())
+        hidden, _ = render(options={**options, "map_show_thresholds": False})
+        rule = CAPTURE["restrictions"][2]
+        x = sum(p["x"] for p in rule["points"]) / 4
+        y = sum(p["y"] for p in rule["points"]) / 4
+        point = pixel_for(calibration, x, y)
+        self.assertEqual(no_icons.getpixel(point), self.COLORS["climbObstacle"] + (35,))
+        self.assertEqual(hidden.getpixel(point)[3], 0)
+
+    def test_symbols_have_contrasting_ink_on_black_and_white_custom_colors(self):
+        for behavior in constants.MAP_RULE_VISIBILITY:
+            for color in ((0, 0, 0), (255, 255, 255)):
+                badge = renderer._rule_badge(behavior, color, 32)
+                pixels = (badge.getpixel((x, y)) for x in range(6, 26) for y in range(6, 26))
+                contrast = sum(1 for r, g, b, a in pixels if a > 240 and
+                               (min(r, g, b) > 220 if color == (0, 0, 0) else max(r, g, b) < 50))
+                self.assertGreater(contrast, 10, (behavior, color))
+
+
 if __name__ == "__main__":
     unittest.main()

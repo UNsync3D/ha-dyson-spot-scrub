@@ -73,8 +73,8 @@ No protocol commands, rules, cleaning modes or release versions are changed.
 
 The following **Show rule icons** switch (`map_show_rule_icons`) defaults to
 on. It hides only the symbols of visible rules, preserving their polygons,
-fills, outlines and calibration. The switch is directly below the four rule
-visibility options and has a label and description in all four languages.
+fills, outlines and calibration. The switch follows the four rule groups
+and has a label and description in all four languages.
 
 Offline checks cover all thirty-two rule/icon visibility combinations against the captured
 five polygons, unchanged image dimensions/calibration, 50 cm and 120 cm
@@ -101,4 +101,23 @@ or restarting HA requests fresh static map data when its image is viewed.
 
 The subsequent icon-only visibility switch has automated rendering and form
 coverage; its live Home Assistant toggle is still awaiting confirmation.
+
+### Per-type rule colors
+
+Each rule's visibility switch is immediately followed by a standard-color
+switch and a native RGB selector. The new options are separate from the
+legacy wall-styling controls, which remain hidden. Standard mode defaults to
+on and uses the existing rule color; changing to standard retains the stored
+custom RGB choice. Custom colors affect the outline, translucent fill and
+symbol background. Ink switches to a light color for dark backgrounds.
+
+Coverage verifies all four types independently, saved/reopened values,
+restoring one type without changing others, invalid RGB/mode rejection,
+outline/fill/icon pixels, symbol contrast, unchanged geometry and independent
+area/icon visibility. Both standard preview images (icons on/off) were
+compared with the previous version and are pixel-identical.
+
+Live color acceptance remains to be confirmed: choose a different color for
+each type, save/reopen, return one type to standard, and re-enable its custom
+mode to confirm that its previous choice is retained.
 

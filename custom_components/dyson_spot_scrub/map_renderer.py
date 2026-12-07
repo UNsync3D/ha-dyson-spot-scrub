@@ -39,7 +39,7 @@ from pathlib import Path
 from typing import Any
 
 from .const import MAP_PATH_ACTIONS, MAP_RULE_VISIBILITY, MAP_WALL_DEFAULTS
-from .map_options import map_options
+from .map_options import map_options, rule_colors
 from .room_locator import dock_room, room_outlines
 
 try:
@@ -282,21 +282,22 @@ def _render(
 
     # ── 5. Map rules, floor outlines, then walls and room boundaries ────────
     draw = ImageDraw.Draw(img)
-    keepout = tuple(options["map_keepout_color"])
+    colors = rule_colors(options)
     keepout_width = max(1, round(options["map_keepout_thickness_cm"] / 100 * scale))
-    keepout_edges = []      # outlines are drawn over the walls, as in the app
+    rule_outlines = []      # outlines are drawn over the walls, as in the app
     rule_badges = []
     for restriction in _get_restrictions(map_data, live_data):
         behavior = restriction.get("behavior", "keepOut")
         if not options[MAP_RULE_VISIBILITY[behavior]]:
             continue
+        color = colors[behavior]
         pts = txy_list(_restriction_points(restriction))
-        _poly_alpha(img, pts, keepout + (KEEPOUT_FILL[3],), (0, 0, 0, 0))
-        keepout_edges += zip(pts, pts[1:] + pts[:1])
+        _poly_alpha(img, pts, color + (KEEPOUT_FILL[3],), (0, 0, 0, 0))
+        rule_outlines.append((list(zip(pts, pts[1:] + pts[:1])), color))
         # A screen-space badge sits on the bottom edge, as in MyDyson. It
         # does not change polygon coordinates or the camera calibration.
         if options["map_show_rule_icons"]:
-            rule_badges.append((behavior, (min(x for x, _ in pts) + max(x for x, _ in pts)) / 2,
+            rule_badges.append((behavior, color, (min(x for x, _ in pts) + max(x for x, _ in pts)) / 2,
                                 max(y for _, y in pts)))
     for z in zones:
         # Accessible-floor outline ('visited') - skip jumps between loops
@@ -351,8 +352,8 @@ def _render(
             _draw_lines(img, [(txy(a), txy(b)) for a, b in lines],
                         _line_color(options, colour_key, auto_colour, auto_white),
                         width(width_key), options[style_key])
-    _draw_lines(img, keepout_edges, keepout + (255,), keepout_width,
-                options["map_keepout_style"])
+    for edges, color in rule_outlines:
+        _draw_lines(img, edges, color + (255,), keepout_width, options["map_keepout_style"])
 
     # ── 6. Furniture ──────────────────────────────────────────────────────────
     for f in (_get_furniture(map_data, live_data) if options["map_show_furniture"] else []):
@@ -437,8 +438,8 @@ def _render(
             _draw_area_label(draw, lx, ly + 2, z.get("area", 0), font_s, area_col)
     # Rule badges remain readable above paths, furniture and room labels.
     badge_size = max(18, min(32, round(scale * 0.4)))
-    for behavior, cx, cy in rule_badges:
-        badge = _rule_badge(behavior, keepout, badge_size)
+    for behavior, color, cx, cy in rule_badges:
+        badge = _rule_badge(behavior, color, badge_size)
         img.alpha_composite(badge, (round(cx - badge_size / 2), round(cy - badge_size / 2)))
     if options["map_show_legend"]:
         _draw_legend(img, zones, font_s, options["map_room_colors"], map_id)
@@ -815,7 +816,8 @@ def _rule_badge(behavior: str, color: tuple[int, int, int], size: int):
     factor = 4
     badge = Image.new("RGBA", (32 * factor, 32 * factor), (0, 0, 0, 0))
     draw = ImageDraw.Draw(badge)
-    ink = (12, 12, 16, 255)
+    dark = sum(channel * weight for channel, weight in zip(color, (0.299, 0.587, 0.114))) < 110
+    ink = (245, 245, 248, 255) if dark else (12, 12, 16, 255)
     fill = color + (255,)
 
     def points(values):
@@ -824,7 +826,8 @@ def _rule_badge(behavior: str, color: tuple[int, int, int], size: int):
     def box(x0, y0, x1, y1):
         return (*points([(x0, y0)])[0], *points([(x1, y1)])[0])
 
-    draw.ellipse(box(-15, -15, 15, 15), fill=fill, outline=(45, 45, 48, 255), width=factor)
+    border = (180, 180, 185, 255) if dark else (45, 45, 48, 255)
+    draw.ellipse(box(-15, -15, 15, 15), fill=fill, outline=border, width=factor)
     if behavior == "keepOut":
         draw.ellipse(box(-8, -8, 8, 8), outline=ink, width=2 * factor)
         draw.line(points([(-6, -6), (6, 6)]), fill=ink, width=2 * factor)

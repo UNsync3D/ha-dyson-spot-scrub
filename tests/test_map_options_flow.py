@@ -94,7 +94,8 @@ class MapOptionsFlowTests(unittest.IsolatedAsyncioTestCase):
             if str(marker) in ('map_keep_last', 'map_transparent_background'):
                 self.assertIsInstance(marker, vol.Optional)
         values['visibility_settings_section'] = {
-            key: False for key in values['visibility_settings_section']}
+            key: False if isinstance(value, bool) else value
+            for key, value in values['visibility_settings_section'].items()}
         values['line_settings_section']['map_glow_width'] = 0
         saved = await self.flow.async_step_init(values)
         self.assertEqual(saved['type'], 'create_entry')
@@ -221,7 +222,9 @@ class MapOptionsFlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(visible['map_show_rule_icons'])
         names = list(visible)
         index = names.index('map_show_rule_icons')
-        self.assertEqual(names[index - 4:index], rule_keys)
+        expected = [key for behavior, visibility in self.flow_module.MAP_RULE_VISIBILITY.items()
+                    for key in (visibility, *self.flow_module.MAP_RULE_COLOR_OPTIONS[behavior])]
+        self.assertEqual(names[names.index(rule_keys[0]):index], expected)
         saved = await self.flow.async_step_init({'visibility_settings_section': {'map_show_rule_icons': False}})
         self.assertEqual(saved['type'], 'create_entry')
         self.assertFalse(saved['data']['map_show_rule_icons'])
@@ -229,6 +232,35 @@ class MapOptionsFlowTests(unittest.IsolatedAsyncioTestCase):
         self.flow.config_entry.options = saved['data']
         reopened = await self.flow.async_step_init()
         self.assertFalse(reopened['data_schema']({})['visibility_settings_section']['map_show_rule_icons'])
+
+    async def test_rule_colors_save_restore_standard_and_reopen_independently(self):
+        colors = ([230, 40, 60], [40, 180, 90], [40, 100, 230], [190, 80, 220])
+        submitted = {}
+        for (standard, color), value in zip(self.flow_module.MAP_RULE_COLOR_OPTIONS.values(), colors):
+            submitted.update({standard: False, color: value})
+        saved = await self.flow.async_step_init({'visibility_settings_section': submitted})
+        self.assertEqual(saved['type'], 'create_entry')
+        self.assertTrue(saved['data']['log_mqtt'])
+        self.flow.config_entry.options = saved['data']
+        reopened = await self.flow.async_step_init()
+        visible = reopened['data_schema']({})['visibility_settings_section']
+        for key, value in submitted.items():
+            self.assertEqual(visible[key], value)
+        standard, color = self.flow_module.MAP_RULE_COLOR_OPTIONS['keepOut']
+        reset = await self.flow.async_step_init({'visibility_settings_section': {standard: True}})
+        self.assertTrue(reset['data'][standard])
+        self.assertEqual(reset['data'][color], colors[0], 'custom choice is remembered')
+        for key, value in submitted.items():
+            if key != standard:
+                self.assertEqual(reset['data'][key], value)
+
+    async def test_rule_color_submission_rejects_bad_rgb_and_non_boolean_modes(self):
+        for standard, color in self.flow_module.MAP_RULE_COLOR_OPTIONS.values():
+            for values in ({standard: 'false'}, {color: [True, 2, 3]}, {color: [256, 2, 3]},
+                           {color: [1, 2]}, {color: '#ffffff'}):
+                result = await self.flow.async_step_init({'visibility_settings_section': values})
+                self.assertEqual(result['type'], 'form')
+                self.assertEqual(result['errors']['base'], 'invalid_map_option')
 
     def test_every_option_has_a_label(self):
         strings = json.loads((Path(__file__).resolve().parents[1] /

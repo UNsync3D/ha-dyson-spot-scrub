@@ -36,6 +36,9 @@ from .const import (
     MAP_STYLING_ENABLED,
     MAP_WALL_SECTIONS,
     MAP_VISIBILITY_DEFAULTS,
+    MAP_RULE_VISIBILITY,
+    MAP_RULE_COLOR_DEFAULTS,
+    MAP_RULE_COLOR_OPTIONS,
     MAP_NUMBER_RANGES,
 )
 from .map_options import map_options
@@ -595,15 +598,24 @@ class DysonOptionsFlow(config_entries.OptionsFlow):
             **MAP_RETENTION_DEFAULTS,
             "map_transparent_background": False,
         }
+        # Keep visibility, standard-color switch and custom picker together
+        # for each rule. The shared icon switch follows the four rule groups.
+        visibility_defaults = {}
+        rule_for_visibility = {key: behavior for behavior, key in MAP_RULE_VISIBILITY.items()}
+        for key, value in MAP_VISIBILITY_DEFAULTS.items():
+            if key == "map_transparent_background":
+                continue
+            visibility_defaults[key] = value
+            behavior = rule_for_visibility.get(key)
+            if behavior:
+                for color_key in MAP_RULE_COLOR_OPTIONS[behavior]:
+                    visibility_defaults[color_key] = MAP_RULE_COLOR_DEFAULTS[color_key]
         groups = {
             "line_settings_section": MAP_APPEARANCE_DEFAULTS,
             # Walls, doors, floor and keep-out styling: hidden for v2.0.0
             # (see MAP_STYLING_ENABLED in const.py).
             **(MAP_WALL_SECTIONS if MAP_STYLING_ENABLED else {}),
-            "visibility_settings_section": {
-                key: value for key, value in MAP_VISIBILITY_DEFAULTS.items()
-                if key != "map_transparent_background"
-            },
+            "visibility_settings_section": visibility_defaults,
         }
         errors = {}
         invalid_groups = set()

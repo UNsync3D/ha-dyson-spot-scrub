@@ -9,6 +9,7 @@ from .const import (
     MAP_CHOICES,
     MAP_DEFAULTS,
     MAP_NUMBER_RANGES,
+    MAP_RULE_COLOR_OPTIONS,
     MAP_STYLING_ENABLED,
     MAP_WALL_DEFAULTS,
 )
@@ -59,3 +60,11 @@ def map_options(options: Mapping | None = None, *, upgrade_old_defaults: bool = 
                    and 0 <= c <= 255 and int(c) == c for c in value):
                 result[key] = [int(c) for c in value]
     return result
+
+
+def rule_colors(options: Mapping | None = None) -> dict[str, tuple[int, int, int]]:
+    """Effective rule colors; standard mode retains each stored custom choice."""
+    values = map_options(options)
+    standard = tuple(values["map_keepout_color"])
+    return {behavior: standard if values[use_default] else tuple(values[color])
+            for behavior, (use_default, color) in MAP_RULE_COLOR_OPTIONS.items()}

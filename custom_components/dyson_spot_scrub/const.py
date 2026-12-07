@@ -101,12 +101,25 @@ MAP_RULE_VISIBILITY = {
     "brushBarOff": "map_show_mop_only",
     "noMop": "map_show_vacuum_only",
 }
+# Each rule keeps a remembered custom color and a separate standard-color
+# switch. These options remain available while legacy wall styling is hidden.
+MAP_RULE_COLOR_OPTIONS = {
+    "keepOut": ("map_rule_keepout_use_default_color", "map_rule_keepout_color"),
+    "climbObstacle": ("map_rule_threshold_use_default_color", "map_rule_threshold_color"),
+    "brushBarOff": ("map_rule_mop_only_use_default_color", "map_rule_mop_only_color"),
+    "noMop": ("map_rule_vacuum_only_use_default_color", "map_rule_vacuum_only_color"),
+}
+MAP_RULE_COLOR_DEFAULTS = {
+    key: value for use_default, color in MAP_RULE_COLOR_OPTIONS.values()
+    for key, value in ((use_default, True), (color, [245, 158, 11]))
+}
 MAP_DEFAULTS = {
     **MAP_RETENTION_DEFAULTS,
     "map_transparent_background": False,
     **MAP_APPEARANCE_DEFAULTS,
     **MAP_WALL_DEFAULTS,
     **MAP_VISIBILITY_DEFAULTS,
+    **MAP_RULE_COLOR_DEFAULTS,
 }
 MAP_NUMBER_RANGES = {
     "map_retention_minutes": (0, 60),
