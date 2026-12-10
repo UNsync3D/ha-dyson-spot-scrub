@@ -273,6 +273,10 @@ FAULT_CODE_MESSAGES: dict[int, str] = {
     # Spot+Scrub app messages confirmed by FutuRazor, 26 Nov 2026.
     2509: "Robot is not level. Place it on a level surface before continuing.",
     2510: "Robot lifted. Place it on the floor before continuing.",
+    # R1 Nurovi Dry, ithinkihaveacat's capture with the robot's messages (#79, 9 Dec 2026).
+    4205: "Robot in restricted area. Move it to another location to continue.",
+    4206: "Unable to reach area",
+    5007: "Unable to find dock, returning to starting point",
     # 5005: the R1 Nurovi Dry stopped off the dock after heading back to it,
     # twice in one run (Fonsos's capture on #31, 14 Nov 2026). USER_CONTINUE.
     5005: "Couldn't return to the dock",

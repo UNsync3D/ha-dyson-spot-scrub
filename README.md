@@ -161,15 +161,15 @@ Schedules made in the MyDyson app are saved on the robot, and it starts them its
 
 The **Schedules** sensor's `schedules` attribute lists each known schedule: `schedule_id`, `enabled`, `days` (`mon` to `sun`), `time`, `room_ids` and `rooms` in the order they're cleaned, and `room_settings`: each of those rooms' settings in this schedule, keyed by room ID, with the same labels `set_schedule` takes. Each schedule keeps its own room settings, separate from the rooms' settings in Home Assistant and the app.
 
-On this map-switching development branch, the Schedules sensor and calendar follow the selected map. Counts and synchronization checks are maintained per map, while orders for other maps remain stored. The sensor exposes the active `map_id` and `known_all_maps`; individual schedule switches also expose `map_id` and become unavailable on another map without changing their stored on/off state. Select a schedule's map before creating or changing it. See [map selection and schedules](docs/MAP_SWITCHING.md#schedules-on-multiple-maps).
+With saved-map selection, the Schedules sensor and calendar follow the selected map. Counts and synchronization checks are maintained per map, while orders for other maps remain stored. The sensor exposes the active `map_id` and `known_all_maps`; individual schedule switches also expose `map_id` and become unavailable on another map without changing their stored on/off state. Select a schedule's map before creating or changing it. See [map selection and schedules](docs/MAP_SWITCHING.md#schedules-on-multiple-maps).
 
 The calendar shows each clean as an hour long, since the robot doesn't say how long a clean will take. Like the app, Home Assistant won't save two schedules that are on and start at the same time on the same day within the selected map.
 
 Creating, changing and deleting are captured from the app on the Spot+Scrub AI only. On the R1 and R2 Nurovi, schedules are shown but can't be changed from Home Assistant yet: a debug log of the app saving a schedule would let us add them ([#67](https://github.com/UNsync3D/ha-dyson-spot-scrub/issues/67)).
 
-### Saved-map selection (development branch)
+### Saved-map selection
 
-Spot+Scrub AI / RB05 gains a **Map** select for displaying and switching existing saved maps. The list follows changes made in MyDyson and refreshes after reconnect and periodically. Switches wait for robot confirmation; creation, editing and deletion remain in MyDyson. Existing room entities stay in place during normal switches. See [saved-map selection](docs/MAP_SWITCHING.md) for the HA/card interface, commands, tests and remaining live checks. Cleanup of room entities belonging to deleted maps is a separate follow-up.
+The Spot+Scrub AI and the R1 Nurovi have a **Map** select for displaying and switching existing saved maps (the R1 from an owner's capture, #79; the R2 shares its protocol but isn't confirmed yet). The list follows changes made in MyDyson and refreshes after reconnect and periodically. Switches wait for robot confirmation; creation, editing and deletion remain in MyDyson. Existing room entities stay in place during normal switches. See [saved-map selection](docs/MAP_SWITCHING.md) for the HA/card interface, commands, tests and remaining live checks. Cleanup of room entities belonging to deleted maps is a separate follow-up.
 
 The Lovelace card shows its switch button only with at least two valid options; the integration select remains present with one map. Room data is refreshed after mapping. A map with unresolved room data reports an empty list instead of the previous map's rooms, and metadata can establish room names/entities before their cleaning settings arrive.
 

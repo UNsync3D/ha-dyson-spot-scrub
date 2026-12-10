@@ -22,7 +22,7 @@ class TranslationTests(unittest.TestCase):
         block = block[:block.index("\n}")]
         import re
         english = dict(re.findall(r'^\s+(\d+): "([^"]*)"', block, re.M))
-        self.assertEqual(len(english), 68)
+        self.assertEqual(len(english), 71)
         self.assertEqual({k: v for k, v in options("en").items() if k != "unknown"}, english)
         for lang in LANGS:
             with self.subTest(lang):

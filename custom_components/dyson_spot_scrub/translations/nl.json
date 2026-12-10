@@ -643,7 +643,10 @@
         "2133": "Batterijtemperatuur te laag",
         "2509": "Robot staat niet waterpas. Zet hem op een vlakke ondergrond voordat je verdergaat.",
         "2510": "Robot opgetild. Zet hem op de vloer voordat je verdergaat.",
+        "4205": "Robot in verboden zone. Verplaats hem naar een andere plek om verder te gaan.",
+        "4206": "Kan gebied niet bereiken",
         "5005": "Kon niet terugkeren naar het dock",
+        "5007": "Kan het dock niet vinden, keert terug naar het startpunt",
         "22011": "Schoonwatertank van dock niet gedetecteerd",
         "unknown": "Storing {code}"
       }

@@ -643,7 +643,10 @@
         "2133": "Battery temperature too low",
         "2509": "Robot is not level. Place it on a level surface before continuing.",
         "2510": "Robot lifted. Place it on the floor before continuing.",
+        "4205": "Robot in restricted area. Move it to another location to continue.",
+        "4206": "Unable to reach area",
         "5005": "Couldn't return to the dock",
+        "5007": "Unable to find dock, returning to starting point",
         "22011": "Dock's clean water tank not detected",
         "unknown": "Fault {code}"
       }

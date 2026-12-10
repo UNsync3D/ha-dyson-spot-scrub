@@ -493,7 +493,10 @@
         "2133": "Akkutemperatur zu niedrig",
         "2509": "Der Roboter steht nicht waagerecht. Stelle ihn auf eine ebene Fläche, bevor du fortfährst.",
         "2510": "Roboter angehoben. Stelle ihn auf den Boden, bevor du fortfährst.",
+        "4205": "Roboter in Sperrzone. Stelle ihn an einen anderen Ort, um fortzufahren.",
+        "4206": "Bereich nicht erreichbar",
         "5005": "Konnte nicht zur Station zurückkehren",
+        "5007": "Station nicht gefunden, Rückkehr zum Startpunkt",
         "22011": "Frischwassertank der Station nicht erkannt",
         "unknown": "Störung {code}"
       }

@@ -630,6 +630,12 @@ class DysonMqttClient:
         return str(self._prefix).upper() == "RB05"
 
     @property
+    def supports_map_selection(self) -> bool:
+        """get_map_list / set_cur_map: Spot+Scrub AI (RB05), and the R1 Nurovi
+        (RB07): ithinkihaveacat's capture, 9 Dec 2026 (#79)."""
+        return str(self._prefix).upper() in ("RB05", "RB07")
+
+    @property
     def supports_zone_clean(self) -> bool:
         """Zone START captured and hardware-tested on the Spot+Scrub AI (RB05) only."""
         return str(self._prefix).upper() == "RB05"
@@ -1946,7 +1952,7 @@ class DysonMqttClient:
     def _reported_map_properties(self, props: dict) -> dict:
         """RB05 reports map changes here before the next legacy CURRENT-STATE."""
         value = props.get("current_map_id")
-        if self._prefix == "RB05" and type(value) is int and 0 <= value <= 9007199254740991:
+        if self.supports_map_selection and type(value) is int and 0 <= value <= 9007199254740991:
             return {"persistentMapId": str(value)}
         return {}
 
@@ -2037,7 +2043,7 @@ class DysonMqttClient:
 
     def request_maps(self) -> bool:
         """Refresh the full list, including changes made by another app."""
-        if not self.maps_enabled or self._prefix != "RB05" or not self.available:
+        if not self.maps_enabled or not self.supports_map_selection or not self.available:
             return False
         msg_id = _rand_msg_id()
         self._track_map_request(msg_id)
@@ -2053,7 +2059,7 @@ class DysonMqttClient:
         The existing start lock prevents a clean from racing the map transition.
         """
         identity = saved_map_id(identity)
-        if (identity is None or self._prefix != "RB05" or not self.maps_enabled
+        if (identity is None or not self.supports_map_selection or not self.maps_enabled
                 or not self._start_lock.acquire(blocking=False)):
             return False
         try:

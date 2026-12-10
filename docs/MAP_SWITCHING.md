@@ -1,6 +1,6 @@
 # Saved-map selection
 
-This development branch adds selection of existing maps on Spot+Scrub AI / RB05. It does not add map creation, deletion, renaming or editing actions; those remain in MyDyson. The integration version is unchanged while the feature is tested.
+Home Assistant selects existing maps on the Spot+Scrub AI (RB05) and, since v2.3.2, the R1 Nurovi (RB07): ithinkihaveacat's R1 capture of 9 December 2026 (#79) showed the same `get_map_list` / `set_cur_map` replies and `prop.get current_map_id`. The R2 Nurovi shares the RB07 prefix but isn't confirmed. Map creation, deletion, renaming and editing remain in MyDyson.
 
 ## Home Assistant interface
 
