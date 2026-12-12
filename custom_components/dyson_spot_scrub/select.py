@@ -35,7 +35,7 @@ from .const import (
     MODE_TO_INT,
 )
 from .coordinator import DysonCoordinator
-from .entity_helpers import device_info, has_mop, is_nurovi_r2, room_slug, supports_whole_home
+from .entity_helpers import device_info, has_mop, is_nurovi_r2, room_slug, supports_map_selection
 from .maps import map_id
 from .station_entity import StationEntity
 from .station_settings import R2_SELECT_OPTIONS, SELECTS
@@ -126,8 +126,8 @@ async def async_setup_entry(
 
     # Global cleaning-mode select — created immediately, no room data needed
     async_add_entities([DysonCleaningModeSelectEntity(coordinator, entry)])
-    # The map command is confirmed on Spot+Scrub AI / RB05 only.
-    if supports_whole_home(entry):
+    # Map selection: confirmed on the Spot+Scrub AI (RB05) and the R1 Nurovi (RB07, #79).
+    if supports_map_selection(entry):
         async_add_entities([DysonMapSelectEntity(coordinator, entry)])
 
     @callback

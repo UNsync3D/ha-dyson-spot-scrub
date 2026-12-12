@@ -33,6 +33,13 @@ def supports_whole_home(entry) -> bool:
             or str(data.get(CONF_MQTT_PREFIX, "")).upper() == "RB05")
 
 
+def supports_map_selection(entry) -> bool:
+    """Saved-map selection: captured on the Spot+Scrub AI (RB05) and the R1 Nurovi (RB07, #79)."""
+    data = getattr(entry, "data", {}) or {}
+    return (str(data.get(CONF_PRODUCT_TYPE, "")) in ("804", "914")
+            or str(data.get(CONF_MQTT_PREFIX, "")).upper() in ("RB05", "RB07"))
+
+
 def has_mop(entry) -> bool:
     """False once the robot has reported it has no mop (#49); True until then."""
     data = getattr(entry, "data", {}) or {}

@@ -643,7 +643,10 @@
         "2133": "Température de la batterie trop basse",
         "2509": "Le robot n'est pas à plat. Posez-le sur une surface plane avant de continuer.",
         "2510": "Robot soulevé. Posez-le au sol avant de continuer.",
+        "4205": "Robot dans une zone interdite. Déplacez-le ailleurs pour continuer.",
+        "4206": "Impossible d'atteindre la zone",
         "5005": "Impossible de revenir à la base",
+        "5007": "Base introuvable, retour au point de départ",
         "22011": "Réservoir d'eau propre de la base non détecté",
         "unknown": "Défaut {code}"
       }

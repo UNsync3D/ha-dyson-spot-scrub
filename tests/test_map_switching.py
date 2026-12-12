@@ -156,7 +156,7 @@ class MapSwitchTests(unittest.TestCase):
         self.client.robot_online = False
         self.assertFalse(self.client.select_map("456", timeout=0.001))
         self.client.robot_online = True
-        self.client._prefix = "RB07"
+        self.client._prefix = "NROB"                          # a model without map selection
         self.assertFalse(self.client.select_map("456", timeout=0.001))
         self.assertEqual(self.sent, [])
 
@@ -266,6 +266,15 @@ class MapSwitchTests(unittest.TestCase):
         self.assertFalse(entity.extra_state_attributes["can_change"])
         with self.assertRaises(RuntimeError):
             asyncio.run(entity.async_select_option("Wohnung"))
+
+    def test_the_r1_nurovi_supports_map_selection(self):
+        """ithinkihaveacat's R1 capture (#79): get_map_list / set_cur_map work on RB07."""
+        for prefix, supported in (("RB05", True), ("RB07", True), ("rb07", True), ("NROB", False)):
+            self.client._prefix = prefix
+            self.assertIs(self.client.supports_map_selection, supported)
+        self.client._prefix = "RB07"
+        self.assertEqual(self.client._reported_map_properties({"current_map_id": 65537}),
+                         {"persistentMapId": "65537"})
 
 
 if __name__ == "__main__":
