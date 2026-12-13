@@ -504,16 +504,45 @@
               "map_show_grid": "Show grid",
               "map_show_dock": "Show charging station",
               "map_show_restrictions": "Show keep-out zones",
+              "map_show_thresholds": "Show threshold crossing rules",
+              "map_show_mop_only": "Show wash-only zones",
+              "map_show_vacuum_only": "Show vacuum-only zones",
+              "map_show_rule_icons": "Show rule icons",
               "map_floor_fill": "Show floor shading"
             },
             "data_description": {
               "map_center_room_names": "Place each room name in the centre of the room's walls. Off uses the positions the MyDyson app uses.",
+              "map_show_rule_icons": "Show or hide the symbols for visible map rules. Rule areas and outlines remain visible.",
               "map_floor_fill": "Dark for the floor the robot can reach, grey for furniture and other areas it can't. Turn off to overlay the map on your own floor plan.",
               "map_show_status_areas": "Colored room fills indicating cleaning progress.",
               "map_show_perimeter": "Walls as solid lines, and doors or openings between rooms as dashed lines, as in the MyDyson app.",
               "map_show_visited_paths": "Outline of the floor the robot can reach in each room. It goes around furniture.",
               "map_show_grid": "Includes distance labels and the map origin marker.",
               "map_show_legend": "The legend has its own room labels, independent of Show room names."
+            }
+          },
+          "rule_colors_section": {
+            "name": "Rule colors",
+            "description": "Customize the four rule colors. Standard mode restores the usual appearance and keeps your custom choice saved.",
+            "data": {
+              "map_rule_keepout_use_default_color": "Use default keep-out color",
+              "map_rule_keepout_color": "Keep-out color",
+              "map_rule_threshold_use_default_color": "Use default threshold color",
+              "map_rule_threshold_color": "Threshold rule color",
+              "map_rule_mop_only_use_default_color": "Use default wash-only color",
+              "map_rule_mop_only_color": "Wash-only color",
+              "map_rule_vacuum_only_use_default_color": "Use default vacuum-only color",
+              "map_rule_vacuum_only_color": "Vacuum-only color"
+            },
+            "data_description": {
+              "map_rule_keepout_use_default_color": "On uses the standard rule color. Off uses the custom color below. Your custom choice is retained.",
+              "map_rule_keepout_color": "Used when Use default color is off. Changes the outline, fill tint and icon background.",
+              "map_rule_threshold_use_default_color": "On uses the standard rule color. Off uses the custom color below. Your custom choice is retained.",
+              "map_rule_threshold_color": "Used when Use default color is off. Changes the outline, fill tint and icon background.",
+              "map_rule_mop_only_use_default_color": "On uses the standard rule color. Off uses the custom color below. Your custom choice is retained.",
+              "map_rule_mop_only_color": "Used when Use default color is off. Changes the outline, fill tint and icon background.",
+              "map_rule_vacuum_only_use_default_color": "On uses the standard rule color. Off uses the custom color below. Your custom choice is retained.",
+              "map_rule_vacuum_only_color": "Used when Use default color is off. Changes the outline, fill tint and icon background."
             }
           }
         }

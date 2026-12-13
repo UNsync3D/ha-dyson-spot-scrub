@@ -85,9 +85,33 @@ MAP_VISIBILITY_DEFAULTS = {
     "map_show_grid": False,
     "map_show_dock": True,
     "map_show_restrictions": False,   # keep-out zones hidden unless switched on
+    "map_show_thresholds": False,
+    "map_show_mop_only": False,
+    "map_show_vacuum_only": False,
+    "map_show_rule_icons": True,    # symbols only; rule polygons keep their own switches
     # Like the MyDyson app: reachable floor dark, the rest of each room grey.
     # Off for overlaying the map on your own floor plan (FutuRazor, #37).
     "map_floor_fill": True,
+}
+# REST restriction behaviors observed on RB05, 7 December 2026. Each rule type
+# has its own visibility switch; the existing keep-out option keeps its meaning.
+MAP_RULE_VISIBILITY = {
+    "keepOut": "map_show_restrictions",
+    "climbObstacle": "map_show_thresholds",
+    "brushBarOff": "map_show_mop_only",
+    "noMop": "map_show_vacuum_only",
+}
+# Each rule keeps a remembered custom color and a separate standard-color
+# switch. These options remain available while legacy wall styling is hidden.
+MAP_RULE_COLOR_OPTIONS = {
+    "keepOut": ("map_rule_keepout_use_default_color", "map_rule_keepout_color"),
+    "climbObstacle": ("map_rule_threshold_use_default_color", "map_rule_threshold_color"),
+    "brushBarOff": ("map_rule_mop_only_use_default_color", "map_rule_mop_only_color"),
+    "noMop": ("map_rule_vacuum_only_use_default_color", "map_rule_vacuum_only_color"),
+}
+MAP_RULE_COLOR_DEFAULTS = {
+    key: value for use_default, color in MAP_RULE_COLOR_OPTIONS.values()
+    for key, value in ((use_default, True), (color, [245, 158, 11]))
 }
 MAP_DEFAULTS = {
     **MAP_RETENTION_DEFAULTS,
@@ -95,6 +119,7 @@ MAP_DEFAULTS = {
     **MAP_APPEARANCE_DEFAULTS,
     **MAP_WALL_DEFAULTS,
     **MAP_VISIBILITY_DEFAULTS,
+    **MAP_RULE_COLOR_DEFAULTS,
 }
 MAP_NUMBER_RANGES = {
     "map_retention_minutes": (0, 60),

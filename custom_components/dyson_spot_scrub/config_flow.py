@@ -36,6 +36,9 @@ from .const import (
     MAP_STYLING_ENABLED,
     MAP_WALL_SECTIONS,
     MAP_VISIBILITY_DEFAULTS,
+    MAP_RULE_VISIBILITY,
+    MAP_RULE_COLOR_DEFAULTS,
+    MAP_RULE_COLOR_OPTIONS,
     MAP_NUMBER_RANGES,
 )
 from .map_options import map_options
@@ -595,6 +598,12 @@ class DysonOptionsFlow(config_entries.OptionsFlow):
             **MAP_RETENTION_DEFAULTS,
             "map_transparent_background": False,
         }
+        # Frequent visibility switches stay compact. Color customization has
+        # its own collapsed section; both sections retain the same flat keys.
+        rule_color_defaults = {
+            key: MAP_RULE_COLOR_DEFAULTS[key] for behavior in MAP_RULE_VISIBILITY
+            for key in MAP_RULE_COLOR_OPTIONS[behavior]
+        }
         groups = {
             "line_settings_section": MAP_APPEARANCE_DEFAULTS,
             # Walls, doors, floor and keep-out styling: hidden for v2.0.0
@@ -604,6 +613,7 @@ class DysonOptionsFlow(config_entries.OptionsFlow):
                 key: value for key, value in MAP_VISIBILITY_DEFAULTS.items()
                 if key != "map_transparent_background"
             },
+            "rule_colors_section": rule_color_defaults,
         }
         errors = {}
         invalid_groups = set()
